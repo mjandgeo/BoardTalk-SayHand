@@ -1,0 +1,1923 @@
+
+===== PAGE 1 =====
+DRV8424/25 Stepper Drivers With Integrated Current Sense, 1/256 Microstepping, 
+STEP/DIR Interface and smart tune Technology
+1 Features
+• PWM microstepping stepper motor driver
+– Simple STEP/DIR interface
+– Up to 1/256 microstepping indexer
+• Integrated current sense functionality
+– No sense resistors required
+– ±5% full-scale current accuracy
+• Smart tune decay technology, fixed slow, and 
+mixed decay options
+• 4.5 to 33-V operating supply voltage range
+• Low RDS(ON):
+– DRV8424: 330 mΩ HS + LS at 24 V, 25°C
+– DRV8425: 550 mΩ HS + LS at 24 V, 25°C
+• High current capacity per bridge
+– DRV8424: 4 A peak, 2.5 A full-scale, 1.8 A rms
+– DRV8425: 3.2 A peak, 2 A full-scale, 1.4 A rms
+• Pin to pin compatible with -
+– DRV8426: 33-V, 900 mΩ HS + LS
+– DRV8436: 48-V, 900 mΩ HS + LS
+– DRV8434: 48-V, 330 mΩ HS + LS
+• Configurable off-time PWM chopping
+– 7-μs, 16-μs, 24-μs, or 32-μs.
+• Supports 1.8-V, 3.3-V, 5.0-V Logic Inputs
+• Low-Ccrrent sleep mode (2 μA)
+• Spread spectrum clocking for low electromagnetic 
+interference (EMI)
+• Small package and footprint
+• Protection features
+– VM undervoltage lockout (UVLO)
+– Charge pump undervoltage (CPUV)
+– Overcurrent protection (OCP)
+– Thermal shutdown (OTSD)
+– Fault condition output (nFAULT)
+2 Applications
+• Printers and scanners
+• ATM and money handling machines
+• Textile machines
+• Stage lighting equipment
+• Office and home automation
+• Factory automation and robotics
+• Medical applications
+• 3D printers
+3 Description
+The DRV8424/25 are stepper motor drivers for 
+industrial and consumer applications. The device is 
+fully integrated with two N-channel power MOSFET 
+H-bridge drivers, a microstepping indexer, and 
+integrated current sensing. The DRV8424 is capable 
+of driving up to 2.5-A full-scale output current; and 
+the DRV8425 is capable of driving up to 2-A full-scale 
+output current (dependent on PCB design).
+The DRV8424/25 use an internal current sense 
+architecture to eliminate the need for two external 
+power sense resistors, saving PCB area and 
+system cost. The devices use an internal PWM 
+current regulation scheme selectable between smart 
+tune, slow and mixed decay options. Smart tune 
+automatically adjusts for optimal current regulation, 
+compensates for motor variation and aging effects 
+and reduces audible noise from the motor.
+A simple STEP/DIR interface allows an external 
+controller to manage the direction and step rate of 
+the stepper motor. The device can be configured 
+in full-step to 1/256 microstepping. A low-power 
+sleep mode is provided using a dedicated nSLEEP 
+pin. Protection features are provided for supply 
+undervoltage, charge pump faults, overcurrent, short 
+circuits, and overtemperature. Fault conditions are 
+indicated by the nFAULT pin.
+Device Information(1) 
+PART NUMBER PACKAGE BODY SIZE (NOM)
+DRV8424PWPR HTSSOP (28) 9.7mm x 4.4mm
+DRV8424RGER VQFN (24) 4.0mm x 4.0mm
+DRV8425PWPR HTSSOP (28) 9.7mm x 4.4mm
+DRV8425RGER VQFN (24) 4.0mm x 4.0mm
+(1) For all available packages, see the orderable addendum at 
+the end of the data sheet.
+Simplified Schematic
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+An IMPORTANT NOTICE at the end of this data sheet addresses availability, warranty, changes, use in safety-critical applications, 
+intellectual property matters and other important disclaimers. PRODUCTION DATA.
+===== PAGE 2 =====
+Table of Contents
+1 Features............................................................................1
+2 Applications.....................................................................1
+3 Description.......................................................................1
+4 Revision History.............................................................. 2
+5 Pin Configuration and Functions...................................4
+6 Specifications.................................................................. 7
+6.1 Absolute Maximum Ratings........................................ 7
+6.2 ESD Ratings............................................................... 7
+6.3 Recommended Operating Conditions.........................8
+6.4 Thermal Information....................................................8
+6.5 Electrical Characteristics.............................................9
+6.6 Indexer Timing Requirements...................................10
+6.7 Typical Characteristics.............................................. 11
+7 Detailed Description......................................................14
+7.1 Overview...................................................................14
+7.2 Functional Block Diagram.........................................15
+7.3 Feature Description...................................................15
+7.4 Device Functional Modes..........................................34
+8 Application and Implementation.................................. 36
+8.1 Application Information............................................. 36
+8.2 Typical Application.................................................... 36
+9 Power Supply Recommendations................................41
+9.1 Bulk Capacitance......................................................41
+10 Layout...........................................................................42
+10.1 Layout Guidelines................................................... 42
+10.2 Layout Example...................................................... 42
+11 Device and Documentation Support..........................44
+11.1 Related Links.......................................................... 44
+11.2 Receiving Notification of Documentation Updates.. 44
+11.3 Community Resources............................................44
+11.4 Trademarks............................................................. 44
+11.5 Electrostatic Discharge Caution.............................. 44
+12 Mechanical, Packaging, and Orderable 
+Information.................................................................... 45
+4 Revision History
+NOTE: Page numbers for previous revisions may differ from page numbers in the current version.
+Changes from Revision B (May 2021) to Revision C (July 2022) Page
+• Updated HTSSOP and QFN layout examples..................................................................................................42
+• Added links to Related Documentation section................................................................................................ 44
+Changes from Revision A (October 2020) to Revision B (May 2021) Page
+• Fixed typo in Description ................................................................................................................................... 1
+• Fixed typo in Table 7-6......................................................................................................................................18
+• Removed duplicate package drawings.............................................................................................................45
+Changes from Revision * (May 2020) to Revision A (October 2020) Page
+• Changed Device Status to "Production Data".....................................................................................................1
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+2 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 3 =====
+Device Comparison Table
+PART NUMBER RDS(ON) (HS + LS) (mΩ) Full-Scale Current Per Bridge (A)
+DRV8424 330 2.5
+DRV8425 550 2
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 3
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 4 =====
+5 Pin Configuration and Functions
+Figure 5-1. PWP PowerPAD™ Package 28-Pin HTSSOP Top View 
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+4 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 5 =====
+Figure 5-2. RGE Package 24-Pin VQFN with Exposed Thermal PAD Top View 
+Table 5-1. Pin Functions
+PIN
+I/O TYPE DESCRIPTION
+NAME
+NO.
+HTSSOP VQFN
+AOUT1 4, 5 3 O Output Winding A output. Connect to stepper motor winding.
+AOUT2 6, 7 4 O Output Winding A output. Connect to stepper motor winding.
+PGND 3, 12 2, 7 — Power Power ground. Connect to system ground.
+BOUT2 8, 9 5 O Output Winding B output. Connect to stepper motor winding
+BOUT1 10, 11 6 O Output Winding B output. Connect to stepper motor winding
+CPH 28 23
+— Power Charge pump switching node. Connect a X7R, 0.022-µF, VM-rated ceramic capacitor from CPH to CPL.CPL 27 22
+DIR 24 19 I Input Direction input. Logic level sets the direction of stepping; internal pulldown resistor.
+ENABLE 25 20 I Input
+Logic low to disable device outputs; logic high to enable; internal 
+pullup to DVDD. Also determines the type of OCP and OTSD 
+response.
+DVDD 15 10 O Power Logic supply voltage. Connect a X7R, 0.47-μF to 1-μF, 6.3-V or 10-V rated ceramic capacitor to GND.
+GND 14 9 — Power Device ground. Connect to system ground.
+VREF 17 12 I Input
+Current set reference input. Maximum value 3.3 V for DRV8424 and 
+2.64V for DRV8425. DVDD can be used to provide VREF through a 
+resistor divider.
+M0 18 13
+I Input Microstepping mode-setting pins. Sets the step mode; internal pulldown resistor.M1 22 17
+DECAY0 21 16
+I Input Decay-mode setting pins. Sets the decay mode (see the Section 7.3.6 section).DECAY1 20 15
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 5
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 6 =====
+Table 5-1. Pin Functions (continued)
+PIN
+I/O TYPE DESCRIPTION
+NAME
+NO.
+HTSSOP VQFN
+STEP 23 18 I Input Step input. A rising edge causes the indexer to advance one step; internal pulldown resistor.
+VCP 1 24 — Power Charge pump output. Connect a X7R, 0.22-μF, 16-V ceramic capacitor to VM.
+VM 2, 13 1, 8 — Power
+Power supply. Connect to motor supply voltage and bypass to 
+PGND with two 0.01-µF ceramic capacitors (one for each pin) plus a 
+bulk capacitor rated for VM.
+TOFF 19 14 I Input Sets the Decay mode off time during current chopping; four level pin. Also sets the ripple current in smart tune ripple control mode.
+nFAULT 16 11 O Open Drain Fault indication. Pulled logic low with fault condition; open-drain output requires an external pullup resistor.
+nSLEEP 26 21 I Input
+Sleep mode input. Logic high to enable device; logic low to enter 
+low-power sleep mode; internal pulldown resistor. An nSLEEP low 
+pulse clears faults.
+PAD - - - - Thermal pad. Connect to system ground.
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+6 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 7 =====
+6 Specifications
+6.1 Absolute Maximum Ratings
+over operating free-air temperature range (unless otherwise noted)(1)
+MIN MAX UNIT
+Power supply voltage (VM) –0.3 35 V
+Charge pump voltage (VCP, CPH) –0.3 VVM + 7 V
+Charge pump negative switching pin (CPL) –0.3 VVM V
+nSLEEP pin voltage (nSLEEP) –0.3 VVM V
+Internal regulator voltage (DVDD) –0.3 5.75 V
+Control pin voltage (STEP, DIR, ENABLE, nFAULT, DECAY0, DECAY1, TOFF, M0, M1) –0.3 5.75 V
+Open drain output current (nFAULT) 0 10 mA
+Reference input pin voltage (VREF) –0.3 5.75 V
+Continuous phase node pin voltage (AOUT1, AOUT2, BOUT1, BOUT2) –1 VVM + 1 V
+Transient 100 ns phase node pin voltage (AOUT1, AOUT2, BOUT1, BOUT2) –3 VVM + 3 V
+Peak drive current (AOUT1, AOUT2, BOUT1, BOUT2) Internally Limited A
+Operating ambient temperature, TA –40 125 °C
+Operating junction temperature, TJ –40 150 °C
+Storage temperature, Tstg –65 150 °C
+(1) Stresses beyond those listed under Absolute Maximum Ratings may cause permanent damage to the device. These are stress 
+ratings only, which do not imply functional operation of the device at these or any other conditions beyond those indicated under 
+Recommended Operating Conditions. Exposure to absolute-maximum-rated conditions for extended periods may affect device 
+reliability.
+6.2 ESD Ratings
+VALUE UNIT
+V(ESD)
+Electrostatic 
+discharge
+Human-body model (HBM), per ANSI/ESDA/JEDEC JS-001 ±2000
+VCharged-device model (CDM), per JEDEC specification JESD22- 
+C101
+Corner pins for PWP (1, 
+14, 15, and 28) ±750
+Other pins ±500
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 7
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 8 =====
+6.3 Recommended Operating Conditions
+over operating free-air temperature range (unless otherwise noted)
+MIN MAX UNIT
+VVM Supply voltage range for normal (DC) operation 4.5 33 V
+VI Logic level input voltage 0 5.5 V
+VVREF VREF voltage (DRV8424) 0.05 3.3 V
+VVREF VREF voltage (DRV8425) 0.05 2.64 V
+ƒSTEP Applied STEP signal (STEP) 0 500(1) kHz
+IFS Motor full-scale current (xOUTx) (DRV8424) 0 2.5(2) A
+IFS Motor full-scale current (xOUTx) (DRV8425) 0 2(2) A
+Irms Motor RMS current (xOUTx) (DRV8424) 0 1.8(2) A
+Irms Motor RMS current (xOUTx) (DRV8425) 0 1.4(2) A
+TA Operating ambient temperature –40 125 °C
+TJ Operating junction temperature –40 150 °C
+(1) STEP input can operate up to 500 kHz, but system bandwidth is limited by the motor load
+(2) Power dissipation and thermal limits must be observed
+6.4 Thermal Information
+THERMAL METRIC(1)
+DRV8424/25
+UNITPWP (HTSSOP) RGE (VQFN)
+28 PINS 24 PINS
+RθJA Junction-to-ambient thermal resistance 31.0 40.7 °C/W
+RθJC(top) Junction-to-case (top) thermal resistance 25.2 31.8 °C/W
+RθJB Junction-to-board thermal resistance 10.8 17.7 °C/W
+ψJT Junction-to-top characterization parameter 0.4 0.6 °C/W
+ψJB Junction-to-board characterization parameter 10.7 17.7 °C/W
+RθJC(bot) Junction-to-case (bottom) thermal resistance 3.3 4.7 °C/W
+(1) For more information about traditional and new thermal metrics, see the Semiconductor and IC Package Thermal Metrics application 
+report.
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+8 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 9 =====
+6.5 Electrical Characteristics
+Typical values are at TA = 25°C and VVM = 24 V. All limits are over recommended operating conditions, unless otherwise 
+noted.
+PARAMETER TEST CONDITIONS MIN TYP MAX UNIT
+POWER SUPPLIES (VM, DVDD)
+IVM VM operating supply current ENABLE = 1, nSLEEP = 1, No motor load 5 6.5 mA
+IVMQ VM sleep mode supply current nSLEEP = 0 2 4 μA
+tSLEEP Sleep time nSLEEP = 0 to sleep-mode 120 μs
+tRESET nSLEEP reset pulse nSLEEP low to clear fault 20 40 μs
+tWAKE Wake-up time nSLEEP = 1 to output transition 0.8 1.2 ms
+tON Turn-on time VM > UVLO to output transition 0.8 1.2 ms
+tEN Enable time ENABLE = 0/1 to output transition 5 μs
+VDVDD Internal regulator voltage
+No external load, 6 V < VVM < 33 V 4.75 5 5.25 V
+No external load, VVM = 4.5 V 4.2 4.35 V
+CHARGE PUMP (VCP, CPH, CPL)
+VCP VCP operating voltage 6 V < VVM < 33 V VVM + 5 V
+f(CP) Charge pump switching frequency VVM > UVLO; nSLEEP = 1 360 kHz
+LOGIC-LEVEL INPUTS (STEP, DIR, nSLEEP)
+VIL Input logic-low voltage 0 0.6 V
+VIH Input logic-high voltage 1.5 5.5 V
+VHYS Input logic hysteresis 150 mV
+IIL Input logic-low current VIN = 0 V –1 1 μA
+IIH Input logic-high current VIN = 5 V 100 μA
+TRI-LEVEL INPUTS (M0, DECAY0, DECAY1, ENABLE)
+VI1 Input logic-low voltage Tied to GND 0 0.6 V
+VI2 Input Hi-Z voltage Hi-Z 1.8 2 2.2 V
+VI3 Input logic-high voltage Tied to DVDD 2.7 5.5 V
+IO Output pull-up current 10 μA
+QUAD-LEVEL INPUTS (M1, TOFF)
+VI1 Input logic-low voltage Tied to GND 0 0.6 V
+VI2 330kΩ ± 5% to GND 1 1.25 1.4 V
+VI3 Input Hi-Z voltage Hi-Z 1.8 2 2.2 V
+VI4 Input logic-high voltage Tied to DVDD 2.7 5.5 V
+IIL Output pull-up current 10 μA
+CONTROL OUTPUTS (nFAULT)
+VOL Output logic-low voltage IO = 5 mA 0.5 V
+IOH Output logic-high leakage –1 1 μA
+MOTOR DRIVER OUTPUTS (AOUT1, AOUT2, BOUT1, BOUT2)
+RDS(ONH)
+High-side FET on resistance 
+(DRV8424)
+TJ = 25 °C, IO = -1 A 165 200 mΩ
+TJ = 125 °C, IO = -1 A 250 300 mΩ
+TJ = 150 °C, IO = -1 A 280 350 mΩ
+RDS(ONL)
+Low-side FET on resistance 
+(DRV8424)
+TJ = 25 °C, IO = 1 A 165 200 mΩ
+TJ = 125 °C, IO = 1 A 250 300 mΩ
+TJ = 150 °C, IO = 1 A 280 350 mΩ
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 9
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 10 =====
+Typical values are at TA = 25°C and VVM = 24 V. All limits are over recommended operating conditions, unless otherwise 
+noted.
+PARAMETER TEST CONDITIONS MIN TYP MAX UNIT
+RDS(ONH) High-side FET on resistance (DRV8425)
+TJ = 25 °C, IO = -1 A 275 330 mΩ
+TJ = 125 °C, IO = -1 A 410 500 mΩ
+TJ = 150 °C, IO = -1 A 460 580 mΩ
+RDS(ONL) Low-side FET on resistance (DRV8425)
+TJ = 25 °C, IO = 1 A 275 330 mΩ
+TJ = 125 °C, IO = 1 A 410 500 mΩ
+TJ = 150 °C, IO = 1 A 460 580 mΩ
+tSR Output slew rate VVM = 24 V, IO = 1 A, Between 10% and 90% 240 V/µs
+PWM CURRENT CONTROL (VREF)
+KV Transimpedance gain VREF = 3.3 V 1.254 1.32 1.386 V/A
+IVREF VREF Leakage Current VREF = 3.3 V 8.25 μA
+tOFF PWM off-time
+TOFF = 0 7
+μs
+TOFF = 1 16
+TOFF = Hi-Z 24
+TOFF = 330 kΩ to GND 32
+ΔITRIP Current trip accuracy
+IO = 2.5 A, 10% to 20% current setting –8 12
+%IO = 2.5 A, 20% to 40% current setting –7 7
+IO = 2.5 A, 40% to 100% current setting –5 5
+IO,CH AOUT and BOUT current matching IO = 2.5 A –2.5 2.5 %
+PROTECTION CIRCUITS
+VUVLO VM UVLO lockout
+VM falling, UVLO falling 4.1 4.25 4.35
+V
+VM rising, UVLO rising 4.2 4.35 4.45
+VUVLO,HYS Undervoltage hysteresis Rising to falling threshold 100 mV
+VCPUV Charge pump undervoltage VCP falling; CPUV report VVM + 2 V
+IOCP Overcurrent protection Current through any FET, DRV8424 4 A
+IOCP Overcurrent protection Current through any FET, DRV8425 3.2 A
+tOCP Overcurrent deglitch time 1.8 μs
+tRETRY Overcurrent retry time 4 ms
+TOTSD Thermal shutdown Die temperature TJ 150 165 180 °C
+THYS_OTSD Thermal shutdown hysteresis Die temperature TJ 20 °C
+6.6 Indexer Timing Requirements
+Typical limits are at TJ = 25°C and VVM = 24 V. Over recommended operating conditions unless otherwise noted.
+NO. MIN MAX UNIT
+1 ƒSTEP Step frequency 500(1) kHz
+2 tWH(STEP) Pulse duration, STEP high 970 ns
+3 tWL(STEP) Pulse duration, STEP low 970 ns
+4 tSU(DIR, Mx) Setup time, DIR or MODEx to STEP rising 200 ns
+5 tH(DIR, Mx) Hold time, STEP rising to DIR or MODEx change 200 ns
+(1) STEP input can operate up to 500 kHz, but system bandwidth is limited by the motor load.
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+10 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 11 =====
+Figure 6-1. STEP and DIR Timing Diagram
+6.7 Typical Characteristics
+Figure 6-2. Sleep Current over Supply Voltage
+ Figure 6-3. Sleep Current over Temperature
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 11
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 12 =====
+Figure 6-4. Operating Current over Supply Voltage
+ Figure 6-5. Operating Current over Temperature
+Figure 6-6. Low-Side RDS(ON) over Supply Voltage
+ Figure 6-7. Low-Side RDS(ON) over Temperature
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+12 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 13 =====
+Figure 6-8. High-Side RDS(ON) over Supply Voltage
+ Figure 6-9. High-Side RDS(ON) over Temperature
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 13
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 14 =====
+7 Detailed Description
+7.1 Overview
+The DRV8424/25 devices are integrated motor-driver solutions for bipolar stepper motors. The devices provide 
+the maximum integration by integrating two N-channel power MOSFET H-bridges, current sense resistors and 
+regulation circuitry, and a microstepping indexer. The DRV8424 and DRV8425 are pin-to-pin compatible with the 
+DRV8426, DRV8436, and the DRV8434. The DRV8424 and DRV8425 are capable of supporting wide supply 
+voltage of 4.5 to 33 V. DRV8424 provides an output current up to 4-A peak, 2.5-A full-scale, or 1.8-A root mean 
+square (rms), while the DRV8425 provides an output current up to 3.2-A peak, 2-A full-scale, or 1.4-A root mean 
+square (rms). The actual full-scale and rms current depends on the ambient temperature, supply voltage, and 
+PCB thermal capability.
+The DRV8424/25 devices use an integrated current-sense architecture which eliminates the need for two 
+external power sense resistors, hence saving significant board space, BOM cost, design efforts and reduces 
+significant power consumption. This architecture removes the power dissipated in the sense resistors by using a 
+current mirror approach and using the internal power MOSFETs for current sensing. The current regulation set 
+point is adjusted by the voltage at the VREF pin.
+A simple STEP/DIR interface allows for an external controller to manage the direction and step rate of the 
+stepper motor. The internal microstepping indexer can execute high-accuracy micro-stepping without requiring 
+the external controller to manage the winding current level. The indexer is capable of full step, half step, and 1/4, 
+1/8, 1/16, 1/32, 1/64, 1/128, and 1/256 microstepping. High microstepping contributes to significant audible noise 
+reduction and smooth motion. In addition to a standard half stepping mode, a noncircular half stepping mode is 
+available for increased torque output at higher motor RPM.
+Stepper motor drivers need to re-circulate the winding current by implementing several types of decay modes, 
+like slow decay, mixed decay and fast decay. The DRV8424/25 comes with smart tune decay modes. The smart 
+tune is an innovative decay mechanism that automatically adjusts for optimal current regulation performance 
+agnostic of voltage, motor speed, variation and aging effects. Smart tune Ripple Control uses a variable off-time, 
+ripple current control scheme to minimize distortion of the motor winding current. Smart tune Dynamic Decay 
+uses a fixed off-time, dynamic fast decay percentage scheme to minimize distortion of the motor winding current 
+while minimizing frequency content and significantly reducing design efforts. Along with this seamless, effortless 
+automatic smart tune, DRV8424/25 also provides the traditional decay modes like slow-mixed and mixed decay 
+as well.
+A low-power sleep mode is included which allows the system to save power when not actively driving the motor.
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+14 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 15 =====
+7.2 Functional Block Diagram
+Figure 7-1. 
+7.3 Feature Description
+Table 7-1 lists the recommended external components for the DRV8424/25 devices.
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 15
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 16 =====
+Table 7-1. DRV8424/25 External Components
+COMPONENT PIN 1 PIN 2 RECOMMENDED
+CVM1 VM PGND Two X7R, 0.01-µF, VM-rated ceramic capacitors
+CVM2 VM PGND Bulk, VM-rated capacitor
+CCP VCP VM X7R, 0.22-µF, 16-V ceramic capacitor
+CSW CPH CPL X7R, 0.022-µF, VM-rated ceramic capacitor
+CDVDD DVDD GND X7R, 0.47-µF to 1-µF, 6.3-V ceramic capacitor
+RnFAULT VCC (1) nFAULT >4.7-kΩ resistor
+RREF1 VREF VCC Resistor to limit chopping current. It is recommended that the value of parallel 
+combination of RREF1 and RREF2 should be less than 50-kΩ.RREF2 (Optional) VREF GND
+(1) VCC is not a pin on the DRV8424/25 device, but a VCC supply voltage pullup is required for open-drain output nFAULT; nFAULT may 
+be pulled up to DVDD.
+7.3.1 Stepper Motor Driver Current Ratings
+Stepper motor drivers can be classified using three different numbers to describe the output current: peak, RMS, 
+and full-scale.
+7.3.1.1 Peak Current Rating
+The peak current in a stepper driver is limited by the overcurrent protection trip threshold IOCP. The peak current 
+describes any transient duration current pulse, for example when charging capacitance, when the overall duty 
+cycle is very low. In general the minimum value of IOCP specifies the peak current rating of the stepper motor 
+driver. For the DRV8424, the peak current rating is 4A per bridge; and for the DRV8425, the peak current rating 
+is 3.2A per bridge.
+7.3.1.2 RMS Current Rating
+The RMS (average) current is determined by the thermal considerations of the IC. The RMS current is calculated 
+based on the RDS(ON), rise and fall time, PWM frequency, device quiescent current, and package thermal 
+performance in a typical system at 25°C. The actual operating RMS current may be higher or lower depending 
+on heatsinking and ambient temperature. For the DRV8424, the rms current rating is 1.75A per bridge; and for 
+the DRV8425, the RMS current rating is 1.4A per bridge.
+7.3.1.3 Full-Scale Current Rating
+The full-scale current describes the top of the sinusoid current waveform while microstepping. Because the 
+sinusoid amplitude is related to the RMS current, the full-scale current is also determined by the thermal 
+considerations of the device. The full-scale current rating is approximately √2 × IRMS for a sinusoidal current 
+waveform, and IRMS for a square wave current waveform (full step).
+Table 7-2. Current Ratings
+DRV8424 DRV8425
+Peak Current Rating 4 A 3.2 A
+RMS Current Rating 1.8 A 1.4 A
+Full-Scale Current Rating 2.5 A 2 A
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+16 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 17 =====
+Output Current
+AOUT
+Step Input
+BOUT
+Full-scale current
+RMS current
+Figure 7-2. Full-Scale and RMS Current
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 17
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 18 =====
+7.3.2 PWM Motor Drivers
+The DRV8424/25 devices have drivers for two full H-bridges to drive the two windings of a bipolar stepper motor. 
+Figure 7-3 shows a block diagram of the circuitry.
+Figure 7-3. PWM Motor Driver Block Diagram
+7.3.3 Microstepping Indexer
+Built-in indexer logic in the DRV8424/25 devices allow a number of different step modes. The M0 and M1 pins 
+are used to configure the step mode as shown in Table 7-3. The settings can be changed on the fly.
+Table 7-3. Microstepping Indexer Settings
+MODE0 MODE1 STEP MODE
+0 0 Full step (2-phase excitation) with 100% 
+current
+0 330kΩ to 
+GND
+Full step (2-phase excitation) with 71% 
+current
+1 0 Non-circular 1/2 step
+Hi-Z 0 1/2 step
+0 1 1/4 step
+1 1 1/8 step
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+18 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 19 =====
+Table 7-3. Microstepping Indexer Settings 
+(continued)
+MODE0 MODE1 STEP MODE
+Hi-Z 1 1/16 step
+0 Hi-Z 1/32 step
+Hi-Z 330kΩ to 
+GND
+1/64 step
+Hi-Z Hi-Z 1/128 step
+1 Hi-Z 1/256 step
+Table 7-4 shows the relative current and step directions for full-step (71% current), 1/2 step, 1/4 step and 1/8 
+step operation. Higher microstepping resolutions follow the same pattern. The AOUT current is the sine of the 
+electrical angle and the BOUT current is the cosine of the electrical angle. Positive current is defined as current 
+flowing from the xOUT1 pin to the xOUT2 pin while driving.
+At each rising edge of the STEP input the indexer travels to the next state in the table. The direction is shown 
+with the DIR pin logic high. If the DIR pin is logic low, the sequence is reversed.
+Note
+If the step mode is changed on the fly while stepping, the indexer advances to the next valid state for 
+the new step mode setting at the rising edge of STEP.
+The initial excitation state is an electrical angle of 45°, corresponding to 71% of full-scale current in both coils. 
+This state is entered after power-up, after exiting logic undervoltage lockout, or after exiting sleep mode.
+Table 7-4. Relative Current and Step Directions
+1/8 STEP 1/4 STEP 1/2 STEP
+FULL
+STEP
+71%
+AOUT CURRENT
+(% FULL-SCALE)
+BOUT CURRENT
+(% FULL-SCALE)
+ELECTRICAL 
+ANGLE (DEGREES)
+1 1 1 0% 100% 0.00
+2 20% 98% 11.25
+3 2 38% 92% 22.50
+4 56% 83% 33.75
+5 3 2 1 71% 71% 45.00
+6 83% 56% 56.25
+7 4 92% 38% 67.50
+8 98% 20% 78.75
+9 5 3 100% 0% 90.00
+10 98% -20% 101.25
+11 6 92% -38% 112.50
+12 83% -56% 123.75
+13 7 4 2 71% -71% 135.00
+14 56% -83% 146.25
+15 8 38% -92% 157.50
+16 20% -98% 168.75
+17 9 5 0% -100% 180.00
+18 -20% -98% 191.25
+19 10 -38% -92% 202.50
+20 -56% -83% 213.75
+21 11 6 3 -71% -71% 225.00
+22 -83% -56% 236.25
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 19
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 20 =====
+Table 7-4. Relative Current and Step Directions (continued)
+1/8 STEP 1/4 STEP 1/2 STEP
+FULL
+STEP
+71%
+AOUT CURRENT
+(% FULL-SCALE)
+BOUT CURRENT
+(% FULL-SCALE)
+ELECTRICAL 
+ANGLE (DEGREES)
+23 12 -92% -38% 247.50
+24 -98% -20% 258.75
+25 13 7 -100% 0% 270.00
+26 -98% 20% 281.25
+27 14 -92% 38% 292.50
+28 -83% 56% 303.75
+29 15 8 4 -71% 71% 315.00
+30 -56% 83% 326.25
+31 16 -38% 92% 337.50
+32 -20% 98% 348.75
+Table 7-5 shows the full step operation with 100% full-scale current. This stepping mode consumes more power 
+than full-step mode with 71% current, but provides a higher torque at high motor RPM.
+Table 7-5. Full Step with 100% Current
+FULL
+STEP
+100%
+AOUT CURRENT
+(% FULL-SCALE)
+BOUT CURRENT
+(% FULL-SCALE)
+ELECTRICAL ANGLE 
+(DEGREES)
+1 100 100 45
+2 100 -100 135
+3 -100 -100 225
+4 -100 100 315
+Table 7-6 shows the noncircular 1/2–step operation. This stepping mode consumes more power than circular 
+1/2-step operation, but provides a higher torque at high motor RPM.
+Table 7-6. Non-Circular 1/2-Stepping Current
+NON-CIRCULAR 1/2-STEP AOUT CURRENT
+(% FULL-SCALE)
+BOUT CURRENT
+(% FULL-SCALE)
+ELECTRICAL ANGLE 
+(DEGREES)
+1 0 100 0
+2 100 100 45
+3 100 0 90
+4 100 –100 135
+5 0 –100 180
+6 –100 –100 225
+7 –100 0 270
+8 –100 100 315
+7.3.4 Controlling VREF with an MCU DAC
+In some cases, the full-scale output current may need to be changed between many different values, depending 
+on motor speed and loading. The voltage of the VREF pin can be adjusted in the system to change the full-scale 
+current.
+In this mode of operation, as the DAC voltage increases, the full-scale regulation current increases as well. For 
+proper operation, the output of the DAC should not rise above 3.3V for DRV8424 and 2.64V for DRV8425.
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+20 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 21 =====
+Figure 7-4. Controlling VREF with a DAC Resource
+The VREF pin can also be adjusted using a PWM signal and low-pass filter.
+Figure 7-5. Controlling VREF With a PWM Resource
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 21
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 22 =====
+7.3.5 Current Regulation
+The current through the motor windings is regulated by an adjustable, off-time PWM current-regulation circuit. 
+When an H-bridge is enabled, current rises through the winding at a rate dependent on the DC voltage, 
+inductance of the winding, and the magnitude of the back EMF present. When the current hits the current 
+regulation threshold, the bridge enters a decay mode for a period of time determined by the TOFF pin setting to 
+decrease the current. After the off-time expires, the bridge is re-enabled, starting another PWM cycle.
+Figure 7-6. Current Chopping Waveform
+The PWM regulation current is set by a comparator which monitors the voltage across the current sense 
+MOSFETs in parallel with the low-side power MOSFETs. The current sense MOSFETs are biased with a 
+reference current that is the output of a current-mode sine-weighted DAC whose full-scale reference current is 
+set by the voltage at the VREF pin.
+The full-scale regulation current (IFS) can be calculated as IFS (A) = VREF (V) / KV (V/A) = VREF (V) / 1.32 (V/A).
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+22 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 23 =====
+7.3.6 Decay Modes
+During PWM current chopping, the H-bridge is enabled to drive through the motor winding until the PWM current 
+chopping threshold is reached. This is shown in Figure 7-7, Item 1.
+Once the chopping current threshold is reached, the H-bridge can operate in two different states, fast decay or 
+slow decay. In fast decay mode, once the PWM chopping current level has been reached, the H-bridge reverses 
+state to allow winding current to flow in a reverse direction. Fast decay mode is shown in Figure 7-7, item 2. In 
+slow decay mode, winding current is re-circulated by enabling both of the low-side FETs in the bridge. This is 
+shown in Figure 7-7, Item 3.
+Figure 7-7. Decay Modes
+The decay mode of the DRV8424/25 is selected by the DECAY0 and DECAY1 pins as shown in Table 7-7. If 
+DECAY1 pin is Hi-Z, irrespective of the DECAY0 pin voltage, the decay mode will be smart tune dynamic decay. 
+The decay modes can be changed on the fly. After a decay mode change, the new decay mode is applied after a 
+10 µs de-glitch time.
+Table 7-7. Decay Mode Settings
+DECAY0 DECAY1 INCREASING STEPS DECREASING STEPS
+0 0 Smart tune Dynamic Decay Smart tune Dynamic Decay
+0 1 Smart tune Ripple Control Smart tune Ripple Control
+1 0 Mixed decay: 30% fast Mixed decay: 30% fast
+1 1 Slow decay Mixed decay: 30% fast
+Hi-Z 0 Mixed decay: 60% fast Mixed decay: 60% fast
+Hi-Z 1 Slow decay Slow decay
+Figure 7-8 defines increasing and decreasing current. For the slow-mixed decay mode, the decay mode is 
+set as slow during increasing current steps and mixed decay during decreasing current steps. In full step and 
+noncircular 1/2-step operation, the decay mode corresponding to decreasing steps is always used.
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 23
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 24 =====
+ 
+ 
+AOUT Current
+STEP Input
+BOUT Current
+STEP Input
+AOUT Current
+Increasing Decreasing
+Increasing Decreasing
+Increasing
+Decreasing
+Decreasing
+Increasing
+Figure 7-8. Definition of Increasing and Decreasing Steps
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+24 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 25 =====
+7.3.6.1 Slow Decay for Increasing and Decreasing Current
+tBLANK tOFF
+tDRIVE
+Decreasing Phase Current (A)
+ITRIP
+tBLANK
+tDRIVE
+tOFF tBLANK
+tDRIVE
+tBLANK
+tDRIVE
+ Increasing Phase Current (A)
+ITRIP
+tBLANK
+tDRIVE
+tOFFtOFF
+Figure 7-9. Slow/Slow Decay Mode
+During slow decay, both of the low-side FETs of the H-bridge are turned on, allowing the current to be 
+recirculated.
+Slow decay exhibits the least current ripple of the decay modes for a given tOFF. However on decreasing current 
+steps, slow decay will take a long time to settle to the new ITRIP level because the current decreases very 
+slowly.
+In cases where current is held for a long time (no input in the STEP pin) or at very low stepping speeds, slow 
+decay may not properly regulate current because no back-EMF is present across the motor windings. In this 
+state, motor current can rise very quickly, and may require a large off-time. In some cases this may cause a loss 
+of current regulation, and a more aggressive decay mode is recommended.
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 25
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 26 =====
+7.3.6.2 Slow Decay for Increasing Current, Mixed Decay for Decreasing Current
+Decreasing Phase Current (A)
+ITRIP
+Increasing Phase Current (A)
+ITRIP
+tBLANK
+tDRIVE
+tOFF
+tBLANK
+tDRIVE
+tFAST tBLANK
+tOFF
+tFAST
+tDRIVE
+tBLANK
+tDRIVE
+tOFF tOFF tBLANK
+tDRIVE
+Figure 7-10. Slow-Mixed Decay Mode
+Mixed decay begins as fast decay for a time, followed by slow decay for the remainder of the tOFF time. In this 
+mode, mixed decay only occurs during decreasing current. Slow decay is used for increasing current.
+This mode exhibits the same current ripple as slow decay for increasing current, because for increasing current, 
+only slow decay is used. For decreasing current, the ripple is larger than slow decay, but smaller than fast decay. 
+On decreasing current steps, mixed decay settles to the new ITRIP level faster than slow decay.
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+26 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 27 =====
+7.3.6.3 Mixed Decay for Increasing and Decreasing Current
+Decreasing Phase Current (A)
+ITRIP
+tBLANK
+tDRIVE
+Increasing Phase Current (A)
+ITRIP
+tBLANK
+tDRIVEtDRIVE
+tOFF
+tBLANK
+tDRIVE
+tFAST tBLANK
+tOFF
+tFAST
+tDRIVE
+tOFFtOFF
+Figure 7-11. Mixed-Mixed Decay Mode
+Mixed decay begins as fast decay for a time, followed by slow decay for the remainder of tOFF. In this mode, 
+mixed decay occurs for both increasing and decreasing current steps.
+This mode exhibits ripple larger than slow decay, but smaller than fast decay. On decreasing current steps, 
+mixed decay settles to the new ITRIP level faster than slow decay.
+In cases where current is held for a long time (no input in the STEP pin) or at very low stepping speeds, slow 
+decay may not properly regulate current because no back-EMF is present across the motor windings. In this 
+state, motor current can rise very quickly, and requires an excessively large off-time. Increasing or decreasing 
+mixed decay mode allows the current level to stay in regulation when no back-EMF is present across the motor 
+windings.
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 27
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 28 =====
+7.3.6.4 Smart tune Dynamic Decay
+The smart tune current regulation schemes are advanced current-regulation control methods compared to 
+traditional fixed off-time current regulation schemes. Smart tune current regulation schemes help the stepper 
+motor driver adjust the decay scheme based on operating factors such as the ones listed as follows:
+• Motor winding resistance and inductance
+• Motor aging effects
+• Motor dynamic speed and load
+• Motor supply voltage variation
+• Motor back-EMF difference on rising and falling steps
+• Step transitions
+• Low-current versus high-current dI/dt
+The device provides two different smart tune current regulation modes, named smart tune Dynamic Decay and 
+smart tune Ripple Control.
+tBLANK tOFF
+tDRIVE
+Decreasing Phase Current (A)
+ITRIP
+tBLANK
+tDRIVE
+tBLANK
+tDRIVE
+ Increasing Phase Current (A)
+ITRIP
+tBLANK
+tDRIVE
+tOFF tOFF tBLANK
+tDRIVE
+tFAST
+tOFF tBLANK
+tDRIVE tFAST
+Figure 7-12. Smart tune Dynamic Decay Mode
+Smart tune Dynamic Decay greatly simplifies the decay mode selection by automatically configuring the decay 
+mode between slow, mixed, and fast decay. In mixed decay, smart tune dynamically adjusts the fast decay 
+percentage of the total mixed decay time. This feature eliminates motor tuning by automatically determining the 
+best decay setting that results in the lowest ripple for the motor.
+The decay mode setting is optimized iteratively each PWM cycle. If the motor current overshoots the target trip 
+level, then the decay mode becomes more aggressive (add fast decay percentage) on the next cycle to prevent 
+regulation loss. If a long drive time must occur to reach the target trip level, the decay mode becomes less 
+aggressive (remove fast decay percentage) on the next cycle to operate with less ripple and more efficiently. On 
+falling steps, smart tune Dynamic Decay automatically switches to fast decay to reach the next step quickly.
+Smart tune Dynamic Decay is optimal for applications that require minimal current ripple but want to maintain a 
+fixed frequency in the current regulation scheme.
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+28 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 29 =====
+7.3.6.5 Smart tune Ripple Control
+tBLANK tOFF
+tDRIVE
+Decreasing Phase Current (A)
+ITRIP
+tBLANK
+tDRIVE
+tOFF
+tBLANK
+tDRIVE
+ Increasing Phase Current (A)
+ITRIP
+tBLANK
+tDRIVE
+tOFF
+IVALLEY
+tOFF tOFFtBLANK
+tDRIVE
+tBLANK
+tDRIVE
+IVALLEY
+tBLANK
+tDRIVE
+tOFF
+Figure 7-13. Smart tune Ripple Control Decay Mode
+Smart tune Ripple Control operates by setting an IVALLEY level alongside the ITRIP level. When the current level 
+reaches ITRIP, instead of entering slow decay until the tOFF time expires, the driver enters slow decay until IVALLEY 
+is reached. Slow decay operates similar to mode 1 in which both low-side MOSFETs are turned on allowing the 
+current to recirculate. In this mode, tOFF varies depending on the current level and operating conditions.
+The ripple current in this decay mode is programmed by the TOFF pin. The ripple current is dependent on the 
+ITRIP of a particular microstep level.
+Table 7-8. Current Ripple Settings
+TOFF Current Ripple at a specific microstep level
+0 19mA + 1% of ITRIP
+1 19mA + 2% of ITRIP
+Hi-Z 19mA + 4% of ITRIP
+330kΩ to GND 19mA + 6% of ITRIP
+The ripple control method allows much tighter regulation of the current level increasing motor efficiency and 
+system performance. Smart tune Ripple Control can be used in systems that can tolerate a variable off-time 
+regulation scheme to achieve small current ripple in the current regulation. Select a low ripple current setting to 
+ensure that the PWM frequency is not in the audible range. However, higher values of ripple current reduces the 
+PWM frequency and therefore the switching loss.
+7.3.6.6 PWM OFF Time
+The TOFF pin configures the PWM OFF time for all decay modes except smart tune ripple control, as shown in 
+Table 7-7. The OFF time settings can be changed on the fly. After a OFF time setting change, the new OFF time 
+is applied after a 10 µs de-glitch time.
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 29
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 30 =====
+Table 7-9. OFF Time Settings
+TOFF OFF Time
+0 7 µs
+1 16 µs
+Hi-Z 24 µs
+330kΩ to GND 32 µs
+7.3.6.7 Blanking time
+After the current is enabled (start of drive phase) in an H-bridge, the current sense comparator is ignored for a 
+period of time (tBLANK) before enabling the current-sense circuitry. The blanking time also sets the minimum drive 
+time of the PWM. The blanking time is approximately 1 µs.
+7.3.7 Charge Pump
+A charge pump is integrated to supply a high-side N-channel MOSFET gate-drive voltage. The charge pump 
+requires a capacitor between the VM and VCP pins to act as the storage capacitor. Additionally a ceramic 
+capacitor is required between the CPH and CPL pins to act as the flying capacitor.
+Figure 7-14. Charge Pump Block Diagram
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+30 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 31 =====
+7.3.8 Linear Voltage Regulators
+A linear voltage regulator is integrated in the DRV8424/25 devices. The DVDD regulator can be used to provide 
+a reference voltage. DVDD can supply a maximum of 2mA load. For proper operation, bypass the DVDD pin to 
+GND using a ceramic capacitor.
+The DVDD output is nominally 5-V. When the DVDD LDO current load exceeds 2mA, the output voltage drops 
+significantly.
+Figure 7-15. Linear Voltage Regulator Block Diagram
+Figure 7-16. Linear Voltage Regulator Block Diagram
+If a digital input must be tied permanently high (that is, Mx, DECAYx or TOFF), tying the input to the DVDD pin 
+instead of an external regulator is preferred. This method saves power when the VM pin is not applied or in 
+sleep mode: the DVDD regulator is disabled and current does not flow through the input pulldown resistors. For 
+reference, logic level inputs have a typical pulldown of 200 kΩ.
+The nSLEEP pin cannot be tied to DVDD, else the device will never exit sleep mode.
+7.3.9 Logic Level, tri-level and quad-level Pin Diagrams
+Figure 7-17 shows the input structure for M0, DECAY0, DECAY1 and ENABLE pins.
+Figure 7-17. Tri-Level Input Pin Diagram
+Figure 7-17 shows the input structure for M1 and TOFF pins.
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 31
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 32 =====
+Figure 7-18. Quad-Level Input Pin Diagram
+Figure 7-19 shows the input structure for STEP, DIR and nSLEEP pins.
+Figure 7-19. Logic-Level Input Pin Diagram
+7.3.10 nFAULT Pin
+The nFAULT pin has an open-drain output and should be pulled up to a 5-V, 3.3-V or 1.8-V supply. When a 
+fault is detected, the nFAULT pin will be logic low. nFAULT pin will be high after power-up. For a 5-V pullup, the 
+nFAULT pin can be tied to the DVDD pin with a resistor. For a 3.3-V or 1.8-V pullup, an external supply must be 
+used.
+Output
+nFAULT
+Figure 7-20. nFAULT Pin
+7.3.11 Protection Circuits
+The DRV8424/25 devices are fully protected against supply undervoltage, charge pump undervoltage, output 
+overcurrent, and device overtemperature events.
+7.3.11.1 VM Undervoltage Lockout (UVLO)
+If at any time the voltage on the VM pin falls below the UVLO-threshold voltage for the voltage supply, all 
+the outputs are disabled, and the nFAULT pin is driven low. The charge pump is disabled in this condition. 
+Normal operation resumes (motor-driver operation and nFAULT released) when the VM undervoltage condition 
+is removed.
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+32 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 33 =====
+7.3.11.2 VCP Undervoltage Lockout (CPUV)
+If at any time the voltage on the VCP pin falls below the CPUV voltage, all the outputs are disabled, and the 
+nFAULT pin is driven low. The charge pump remains active during this condition. Normal operation resumes 
+(motor-driver operation and nFAULT released) when the VCP undervoltage condition is removed.
+7.3.11.3 Overcurrent Protection (OCP)
+An analog current-limit circuit on each FET limits the current through the FET by removing the gate drive. If this 
+current limit persists for longer than the tOCP time, the FETs in both H-bridges are disabled and the nFAULT pin is 
+driven low. The charge pump remains active during this condition. The overcurrent protection can operate in two 
+different modes: latched shutdown and automatic retry. The operating modes can be changed on the fly.
+7.3.11.3.1 Latched Shutdown
+The ENABLE pin of the DRV8424/25 has to be made Hi-Z to select latched shutdown mode. In this mode, after 
+an OCP event, the outputs are disabled and the nFAULT pin is driven low. Once the OCP condition is removed, 
+normal operation resumes after applying an nSLEEP reset pulse or a power cycling.
+7.3.11.3.2 Automatic Retry
+The ENABLE pin of the DRV8424/25 has to be HIGH (>2.7V) to select automatic retry mode. In this mode, 
+after an OCP event the outputs are disabled and the nFAULT pin is driven low. Normal operation resumes 
+automatically (motor-driver operation and nFAULT released) after the tRETRY time has elapsed and the fault 
+condition is removed.
+7.3.11.4 Thermal Shutdown (OTSD)
+If the die temperature exceeds the thermal shutdown limit (TOTSD) all MOSFETs in the H-bridge are disabled, 
+and the nFAULT pin is driven low. The charge pump is disabled during this condition. The thermal shutdown 
+protection can operate in two different modes: latched shutdown and automatic retry. The operating modes can 
+be changed on the fly.
+7.3.11.4.1 Latched Shutdown
+The ENABLE pin of the DRV8424/25 has to be made Hi-Z to select latched shutdown mode. In this mode, 
+after an OTSD event, the relevant outputs are disabled and the nFAULT pin is driven low. After the junction 
+temperature falls below the overtemperature threshold limit minus the hysteresis (TOTSD – THYS_OTSD), normal 
+operation resumes after applying an nSLEEP reset pulse or a power cycling.
+7.3.11.4.2 Automatic Retry
+The ENABLE pin of the DRV8424/25 has to be HIGH (>2.7V) to select automatic retry mode. In this mode, after 
+a OTSD event all the outputs are disabled and the nFAULT pin is driven low. Normal operation resumes (motor-
+driver operation and the nFAULT line released) when the junction temperature falls below the overtemperature 
+threshold limit minus the hysteresis (TOTSD – THYS_OTSD).
+7.3.11.5 Fault Condition Summary
+Table 7-10. Fault Condition Summary
+FAULT CONDITION CONFIGU
+RATION
+ERROR 
+REPORT
+H-BRIDGE CHARGE 
+PUMP
+INDEXER LOGIC RECOVERY
+VM undervoltage 
+(UVLO) VM < VUVLO — nFAULT Disabled Disabled Disabled
+Reset
+(VDVDD < 
+3.9 V)
+Automatic: VM > 
+VUVLO
+VCP undervoltage 
+(CPUV) VCP < VCPUV — nFAULT Disabled Operating Operating Operating Automatic: VCP > VCPUV
+Overcurrent (OCP) IOUT > IOCP
+ENABLE = 
+Hi-Z nFAULT Disabled Operating Operating Operating Latched
+ENABLE = 
+1 nFAULT Disabled Operating Operating Operating Automatic retry: tRETRY
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 33
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 34 =====
+Table 7-10. Fault Condition Summary (continued)
+FAULT CONDITION CONFIGU
+RATION
+ERROR 
+REPORT
+H-BRIDGE CHARGE 
+PUMP
+INDEXER LOGIC RECOVERY
+Thermal Shutdown 
+(OTSD) TJ > TTSD
+ENABLE = 
+Hi-Z nFAULT Disabled Disabled Operating Operating Latched
+ENABLE = 
+1 nFAULT Disabled Disabled Operating Operating Automatic: TJ < TOTSD - THYS_OTSD
+7.4 Device Functional Modes
+7.4.1 Sleep Mode (nSLEEP = 0)
+The DRV8424/25 device state is managed by the nSLEEP pin. When the nSLEEP pin is low, the DRV8424/25 
+device enters a low-power sleep mode. In sleep mode, all the internal MOSFETs are disabled and the charge 
+pump is disabled. The tSLEEP time must elapse after a falling edge on the nSLEEP pin before the device enters 
+sleep mode. The DRV8424/25 device is brought out of sleep automatically if the nSLEEP pin is brought high. 
+The tWAKE time must elapse before the device is ready for inputs.
+7.4.2 Disable Mode (nSLEEP = 1, ENABLE = 0)
+The ENABLE pin is used to enable or disable the DRV8424/25. When the ENABLE pin is low, the output drivers 
+are disabled in the Hi-Z state.
+7.4.3 Operating Mode (nSLEEP = 1, ENABLE = Hi-Z/1)
+When the nSLEEP pin is high, the ENABLE pin is Hi-Z or 1, and VM > UVLO, the device enters the active mode. 
+The tWAKE time must elapse before the device is ready for inputs.
+7.4.4 nSLEEP Reset Pulse
+A latched fault can be cleared through a quick nSLEEP pulse. This pulse width must be greater than 20 µs and 
+shorter than 40 µs. If nSLEEP is low for longer than 40 µs but less than 120 µs, the faults are cleared and the 
+device may or may not shutdown, as shown in the timing diagram (see Figure 7-21). This reset pulse does not 
+affect the status of the charge pump or other functional blocks.
+Figure 7-21. nSLEEP Reset Pulse
+7.4.5 Functional Modes Summary
+Table 7-11 lists a summary of the functional modes.
+Table 7-11. Functional Modes Summary
+CONDITION CONFIGURA
+TION
+H-BRIDGE DVDD 
+Regulator
+CHARGE PUMP INDEXER Logic
+Sleep mode 4.5 V < VM < 33 V nSLEEP pin = 0 Disabled Disabled Disabled Disabled Disabled
+Operating 4.5 V < VM < 33 V
+nSLEEP pin = 
+1
+ENABLE pin = 
+1 or Hi-Z
+Operating Operating Operating Operating Operating
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+34 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 35 =====
+Table 7-11. Functional Modes Summary (continued)
+CONDITION CONFIGURA
+TION
+H-BRIDGE DVDD 
+Regulator
+CHARGE PUMP INDEXER Logic
+Disabled 4.5 V < VM < 33 V
+nSLEEP pin = 
+1
+ENABLE pin = 
+0
+Disabled Operating Operating Operating Operating
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 35
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 36 =====
+8 Application and Implementation
+Note
+Information in the following applications sections is not part of the TI component specification, and 
+TI does not warrant its accuracy or completeness. TI’s customers are responsible for determining 
+suitability of components for their purposes. Customers should validate and test their design 
+implementation to confirm system functionality.
+8.1 Application Information
+The DRV8424 is used in bipolar stepper control.
+8.2 Typical Application
+The following design procedure can be used to configure the DRV8424.
+Figure 8-1. Typical Application Schematic
+8.2.1 Design Requirements
+Table 8-1 lists the design input parameters for a typical application.
+Table 8-1. Design Parameters
+DESIGN PARAMETER REFERENCE EXAMPLE VALUE
+Supply voltage VM 24 V
+Motor winding resistance RL 1.5 Ω/phase
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+36 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 37 =====
+Table 8-1. Design Parameters (continued)
+DESIGN PARAMETER REFERENCE EXAMPLE VALUE
+Motor winding inductance LL 2 mH/phase
+Motor full step angle θstep 1.8°/step
+Target microstepping level nm 1/8 step
+Target motor speed v 18.75 rpm
+Target full-scale current IFS 2 A
+8.2.2 Detailed Design Procedure
+8.2.2.1 Stepper Motor Speed
+The first step in configuring the DRV8424/25 device requires the desired motor speed and microstepping level. If 
+the target application requires a constant speed, then a square wave with frequency ƒstep must be applied to the 
+STEP pin. If the target motor speed is too high, the motor does not spin. Make sure that the motor can support 
+the target speed. Use Equation 1 to calculate ƒstep for a desired motor speed (v), microstepping level (nm), and 
+motor full step angle (θstep)
+step
+step m
+v (rpm) 360 ( / rot)ƒ VWHSV  V ( / step) n (steps / microstep) 60 (s / min) u q  T q u u
+(1)
+The value of θstep can be found in the stepper motor data sheet, or written on the motor. For example, the 
+motor in this application is required to rotate at 1.8°/step for a target of 18.75 rpm at 1/8 microstep mode. Using 
+Equation 1, ƒstep can be calculated as 500 Hz.
+The microstepping level is set by the M0 and M1 pins and can be any of the settings listed in Table 8-2. Higher 
+microstepping results in a smoother motor motion and less audible noise, but requires a higher ƒstep to achieve 
+the same motor speed.
+Table 8-2. Microstepping Indexer Settings
+MODE0 MODE1 STEP MODE
+0 0 Full step (2-phase excitation) with 100% 
+current
+0 330kΩ to 
+GND
+Full step (2-phase excitation) with 71% 
+current
+1 0 Non-circular 1/2 step
+Hi-Z 0 1/2 step
+0 1 1/4 step
+1 1 1/8 step
+Hi-Z 1 1/16 step
+0 Hi-Z 1/32 step
+Hi-Z 330kΩ to 
+GND
+1/64 step
+Hi-Z Hi-Z 1/128 step
+1 Hi-Z 1/256 step
+8.2.2.2 Current Regulation
+When an output load is connected to the VM supply, the load current can be regulated to the ITRIP level. The 
+ITRIP current level for OUT1 and OUT2 outputs is controlled by the VREF12 pin, and the ITRIP level for OUT3 
+and OUT4 outputs is controlled by the VREF34 pin. The ITRIP current can be calculated as ITRIP (A) = VREF (V) / 
+1.32 (V/A). The VREF voltage can be programmed by connecting resistor dividers from DVDD pin to ground. 
+Both VREF pins can be tied together to program the same ITRIP current for all four output channels.
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 37
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 38 =====
+8.2.2.3 Decay Modes
+The DRV8424/25 device supports six different decay modes, as shown in Table 7-7. When a motor winding 
+current has hit the current chopping threshold (ITRIP), the DRV8424/25 places the winding in one of the six decay 
+modes for tOFF. After tOFF, a new drive phase starts.
+8.2.3 Application Curves
+Figure 8-2. 1/8 Microstepping With smart tune 
+Ripple Control Decay
+Figure 8-3. 1/8 Microstepping With smart tune 
+Dynamic Decay
+Figure 8-4. 1/32 Microstepping With smart tune 
+Ripple Control Decay
+Figure 8-5. 1/32 Microstepping With smart tune 
+Dynamic Decay
+Figure 8-6. 1/256 Microstepping With smart tune 
+Ripple Control Decay
+Figure 8-7. 1/256 Microstepping With smart tune 
+Dynamic Decay
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+38 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 39 =====
+8.2.4 Thermal Application
+This section presents the power dissipation calculation and junction temperature estimation of the device.
+8.2.4.1 Power Dissipation
+The total power dissipation constitutes of three main components - conduction loss (PCOND), switching loss 
+(PSW) and power loss due to quiescent current consumption (PQ).
+8.2.4.1.1 Conduction Loss
+The current path for a motor connected in full-bridge is through the high-side FET of one half-bridge and 
+low-side FET of the other half-bridge. The conduction loss (PCOND) depends on the motor rms current (IRMS) and 
+high-side (RDS(ONH)) and low-side (RDS(ONL)) on-state resistances as shown in Equation 2.
+PCOND = 2 x (IRMS)2 x (RDS(ONH) + RDS(ONL)) (2)
+The conduction loss for the typical application shown in Table 8-2 is calculated in Equation 3.
+PCOND = 2 x (IRMS)2 x (RDS(ONH) + RDS(ONL)) = 2 x (2-A / √2)2 x (0.165-Ω + 0.165-Ω) = 1.32-W (3)
+Note
+This power calculation is highly dependent on the device temperature which significantly effects 
+the high-side and low-side on-resistance of the FETs. For more accurate calculation, consider the 
+dependency of on-resistance of FETs with device temperature.
+8.2.4.1.2 Switching Loss
+The power loss due to the PWM switching frequency depends on the slew rate (tSR), supply voltage, motor RMS 
+current and the PWM switching frequency. The switching losses in each H-bridge during rise-time and fall-time 
+are calculated as shown in Equation 4 and Equation 5.
+PSW_RISE = 0.5 x VVM x IRMS x tRISE_PWM x fPWM (4)
+PSW_FALL = 0.5 x VVM x IRMS x tFALL_PWM x fPWM (5)
+Both tRISE_PWM and tFALL_PWM can be approximated as VVM/ tSR. After substituting the values of various 
+parameters, and assuming 30-kHz PWM frequency, the switching losses in each H-bridge are calculated as 
+shown below -
+PSW_RISE = 0.5 x 24-V x (2-A / √2) x (24-V / 240 V/µs) x 30-kHz = 0.051-W (6)
+PSW_FALL = 0.5 x 24-V x (2-A / √2) x (24-V / 240 V/µs) x 30-kHz = 0.051-W (7)
+The total switching loss for the stepper motor driver (PSW) is calculated as twice the sum of rise-time (PSW_RISE) 
+switching loss and fall-time (PSW_FALL) switching loss as shown below -
+PSW = 2 x (PSW_RISE + PSW_FALL) = 2 x (0.051-W + 0.051-W) = 0.204-W (8)
+Note
+The rise-time (tRISE) and the fall-time (tFALL) are calculated based on typical values of the slew rate 
+(tSR). This parameter is expected to change based on the supply-voltage, temperature and device to 
+device variation.
+The switching loss is directly proportional to the PWM switching frequency. The PWM frequency in an 
+application will depend on the supply voltage, inductance of the motor coil, back emf voltage and OFF 
+time or the ripple current (for smart tune ripple control decay mode).
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 39
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 40 =====
+8.2.4.1.3 Power Dissipation Due to Quiescent Current
+The power dissipation due to the quiescent current consumed by the power supply is calculated as shown below 
+-
+PQ = VVM x IVM (9)
+Substituting the values, quiescent power loss can be calculated as shown below -
+PQ = 24-V x 5-mA = 0.12-W (10)
+Note
+The quiescent power loss is calculated using the typical operating supply current (IVM) which is 
+dependent on supply-voltage, temperature and device to device variation.
+8.2.4.1.4 Total Power Dissipation
+The total power dissipation (PTOT) is calculated as the sum of conduction loss, switching loss and the quiescent 
+power loss as shown in Equation 11.
+PTOT = PCOND + PSW + PQ = 1.32-W + 0.204-W + 0.12-W = 1.644-W (11)
+8.2.4.2 Device Junction Temperature Estimation
+For an ambient temperature of TA and total power dissipation (PTOT), the junction temperature (TJ) is calculated 
+as TJ = TA + (PTOT x RθJA)
+Considering a JEDEC standard 4-layer PCB, the junction-to-ambient thermal resistance (RθJA) is 31 °C/W for the 
+HTSSOP package and 40.7 °C/W for the VQFN package.
+Assuming 25°C ambient temperature, the junction temperature for the HTSSOP package is calculated as shown 
+below -
+TJ = 25°C + (1.644-W x 31°C/W) = 75.96 °C (12)
+The junction temperature for the VQFN package is calculated as shown below -
+TJ = 25°C + (1.644-W x 40.7°C/W) = 91.91 °C (13)
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+40 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 41 =====
+9 Power Supply Recommendations
+The DRV8424/25 device is designed to operate from an input voltage supply (VM) range from 4.5 V to 33 V. A 
+0.01-µF ceramic capacitor rated for VM must be placed at each VM pin as close to the DRV8424/25 device as 
+possible. In addition, a bulk capacitor must be included on VM.
+9.1 Bulk Capacitance
+Having appropriate local bulk capacitance is an important factor in motor drive system design. It is generally 
+beneficial to have more bulk capacitance, while the disadvantages are increased cost and physical size.
+The amount of local capacitance needed depends on a variety of factors, including:
+• The highest current required by the motor system
+• The power supply’s capacitance and ability to source current
+• The amount of parasitic inductance between the power supply and motor system
+• The acceptable voltage ripple
+• The type of motor used (brushed DC, brushless DC, stepper)
+• The motor braking method
+The inductance between the power supply and motor drive system will limit the rate current can change from the 
+power supply. If the local bulk capacitance is too small, the system will respond to excessive current demands 
+or dumps from the motor with a change in voltage. When adequate bulk capacitance is used, the motor voltage 
+remains stable and high current can be quickly supplied.
+The data sheet generally provides a recommended value, but system-level testing is required to determine the 
+appropriate sized bulk capacitor.
+The voltage rating for bulk capacitors should be higher than the operating voltage, to provide margin for cases 
+when the motor transfers energy to the supply.
+Local 
+Bulk Capacitor
+Parasitic Wire
+Inductance
++
+–
+Motor 
+Driver
+Power Supply Motor Drive System
+VM
+GND
++
+IC Bypass 
+Capacitor
+Copyright © 2016, Texas Instruments Incorporated
+Figure 9-1. Example Setup of Motor Drive System With External Power Supply
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 41
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 42 =====
+10 Layout
+10.1 Layout Guidelines
+The VM pin should be bypassed to PGND using a low-ESR ceramic bypass capacitor with a recommended 
+value of 0.01 µF rated for VM. This capacitor should be placed as close to the VM pin as possible with a thick 
+trace or ground plane connection to the device PGND pin.
+The VM pin must be bypassed to PGND using a bulk capacitor rated for VM. This component can be an 
+electrolytic capacitor.
+A low-ESR ceramic capacitor must be placed in between the CPL and CPH pins. A value of 0.022 µF rated for 
+VM is recommended. Place this component as close to the pins as possible.
+A low-ESR ceramic capacitor must be placed in between the VM and VCP pins. A value of 0.22 µF rated for 16 
+V is recommended. Place this component as close to the pins as possible.
+Bypass the DVDD pin to ground with a low-ESR ceramic capacitor. A value of 0.47 µF rated for 6.3 V is 
+recommended. Place this bypassing capacitor as close to the pin as possible.
+The thermal PAD must be connected to system ground.
+10.2 Layout Example
+Figure 10-1. HTSSOP Layout Example
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+42 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 43 =====
+Figure 10-2. QFN Layout Example
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 43
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 44 =====
+11 Device and Documentation Support
+11.1 Related Links
+The table below lists quick access links. Categories include technical documents, support and community 
+resources, tools and software, and quick access to order now.
+• Texas Instruments, How to Reduce Audible Noise in Stepper Motors application report
+• Texas Instruments, How to Improve Motion Smoothness and Accuracy application report
+• Texas Instruments, How to Drive Unipolar Stepper Motors with DRV8xxx application report
+• Texas Instruments, Calculating Motor Driver Power Dissipation application report
+• Texas Instruments, Current Recirculation and Decay Modes application report
+• Texas Instruments, Understanding Motor Driver Current Ratings application report
+• Texas Instruments, Motor Drives Layout Guide application report
+Table 11-1. Related Links
+PARTS PRODUCT FOLDER ORDER NOW TECHNICAL DOCUMENTS TOOLS & SOFTWARE SUPPORT & COMMUNITY
+DRV8424 Click here Click here Click here Click here Click here
+DRV8425 Click here Click here Click here Click here Click here
+11.2 Receiving Notification of Documentation Updates
+To receive notification of documentation updates, navigate to the device product folder on ti.com. In the upper 
+right corner, click on Alert me to register and receive a weekly digest of any product information that has 
+changed. For change details, review the revision history included in any revised document.
+11.3 Community Resources
+11.4 Trademarks
+All trademarks are the property of their respective owners.
+11.5 Electrostatic Discharge Caution
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+44 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 45 =====
+12 Mechanical, Packaging, and Orderable Information
+The following pages include mechanical, packaging, and orderable information. This information is the most 
+current data available for the designated devices. This data is subject to change without notice and revision of 
+this document. For browser-based versions of this data sheet, refer to the left-hand navigation.
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 45
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 46 =====
+www.ti.com
+PACKAGE OUTLINE
+C
+26X 0.65
+2X
+8.45
+28X 0.30 0.19
+6.6
+6.2 TYP
+0.15
+0.05
+0.25
+GAGE PLANE
+0 -8
+1.2 MAX
+2X 0.82 MAX
+NOTE 5
+2X 0.825 MAX
+NOTE 5
+4.05
+3.53
+3.10
+2.58
+B 4.5 4.3
+A
+9.8
+9.6
+NOTE 3
+0.75
+0.50
+(0.15) TYP
+PowerPAD   TSSOP - 1.2 mm max heightPWP0028M
+SMALL OUTLINE PACKAGE
+4224480/A 08/2018
+1
+14
+15
+28
+0.1 C A B
+PIN 1 INDEX
+AREA
+SEE DETAIL A
+0.1 C
+NOTES:
+1. All linear dimensions are in millimeters. Any dimensions in parenthesis are for reference only. Dimensioning and tolerancing
+per ASME Y14.5M.
+2. This drawing is subject to change without notice.
+3. This dimension does not include mold ﬂash, protrusions, or gate burrs. Mold ﬂash, protrusions, or gate burrs shall not
+exceed 0.15 mm per side.
+4. Reference JEDEC registration MO-153.
+5. Features may diﬀer or may not be present.
+SEATING
+PLANE
+PowerPAD is a trademark of Texas Instruments.
+TYPICAL
+TM
+A 20
+SCALE  2.000
+DETAIL A
+THERMAL
+PAD
+1
+14 15
+28
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+46 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 47 =====
+www.ti.com
+EXAMPLE BOARD LAYOUT
+0.05 MAX
+ALL AROUND
+0.05 MIN
+ALL AROUND
+28X (1.5)
+28X (0.45)
+26X (0.65)
+(5.8)
+(R0.05) TYP
+(3.4)
+NOTE 9
+(9.7)
+NOTE 9
+(1.2) TYP
+(0.6)
+(1.2) TYP
+( 0.2) TYP
+VIA
+(3.1)
+(4.05)
+PowerPAD   TSSOP - 1.2 mm max heightPWP0028M
+SMALL OUTLINE PACKAGE
+4224480/A 08/2018
+NOTES: (continued)
+6. Publication IPC-7351 may have alternate designs.
+7. Solder mask tolerances between and around signal pads can vary based on board fabrication site.
+8. This package is designed to be soldered to a thermal pad on the board. For more information, see Texas Instruments literature
+numbers SLMA002 (www.ti.com/lit/slma002) and SLMA004 (www.ti.com/lit/slma004).
+9. Size of metal pad may vary due to creepage requirement.
+10. Vias are optional depending on application, refer to device data sheet. It is recommended that vias under paste be ﬁlled, plugged
+or tented.
+TM
+LAND PATTERN EXAMPLE
+EXPOSED METAL SHOWN
+SCALE: 8X
+SYMM
+SYMM
+1
+14 15
+28
+METAL COVERED
+BY SOLDER MASK
+SOLDER MASK
+DEFINED PAD
+SEE DETAILS
+15.000
+METALSOLDER MASK OPENING METAL UNDER SOLDER MASK SOLDER MASK OPENING
+EXPOSED METALEXPOSED METAL
+NON-SOLDER MASK
+SOLDER MASK DETAILS
+DEFINED
+(PREFERRED)
+SOLDER MASK
+DEFINED
+www.ti.com
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022
+Copyright © 2022 Texas Instruments Incorporated Submit Document Feedback 47
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 48 =====
+www.ti.com
+EXAMPLE STENCIL DESIGN
+28X (1.5)
+28X (0.45)
+26X (0.65)
+(5.8)
+(R0.05) TYP
+(4.05)
+BASED ON
+0.125 THICK
+STENCIL
+(3.1)
+BASED ON
+0.125 THICK
+STENCIL
+PowerPAD   TSSOP - 1.2 mm max heightPWP0028M
+SMALL OUTLINE PACKAGE
+4224480/A 08/2018
+2.62 X 3.420.175
+2.83 X 3.700.15
+3.10 X 4.05 (SHOWN)0.125
+3.47 X 4.530.1
+SOLDER STENCIL
+OPENING
+STENCIL
+THICKNESS
+NOTES: (continued)
+11. Laser cutting apertures with trapezoidal walls and rounded corners may oﬀer better paste release. IPC-7525 may have alternate
+design recommendations.
+12. Board assembly site may have diﬀerent recommendations for stencil design.
+TM
+SOLDER PASTE EXAMPLE
+BASED ON 0.125 mm THICK STENCIL
+SCALE: 8X
+SYMM
+SYMM
+1
+14 15
+28
+METAL COVERED
+BY SOLDER MASK
+SEE TABLE FOR
+DIFFERENT OPENINGS
+FOR OTHER STENCIL
+THICKNESSES
+DRV8424, DRV8425
+SLOSE59C – MAY 2020 – REVISED JULY 2022 www.ti.com
+48 Submit Document Feedback Copyright © 2022 Texas Instruments Incorporated
+Product Folder Links: DRV8424 DRV8425
+===== PAGE 49 =====
+PACKAGE OPTION ADDENDUM
+www.ti.com 9-Nov-2025
+PACKAGING INFORMATION
+Orderable part number Status
+(1)
+Material type
+(2)
+Package | Pins Package qty | Carrier RoHS
+(3)
+Lead finish/
+Ball material
+(4)
+MSL rating/
+Peak reflow
+(5)
+Op temp (°C) Part marking
+(6)
+DRV8424PWPR Active Production HTSSOP (PWP) | 28 2500 | LARGE T&R Yes NIPDAU Level-3-260C-168 HR -40 to 125 DRV8424
+DRV8424PWPR.A Active Production HTSSOP (PWP) | 28 2500 | LARGE T&R Yes NIPDAU Level-3-260C-168 HR -40 to 125 DRV8424
+DRV8424RGER Active Production VQFN (RGE) | 24 3000 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -40 to 125 DRV
+8424
+DRV8424RGER.A Active Production VQFN (RGE) | 24 3000 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -40 to 125 DRV
+8424
+DRV8425PWPR Active Production HTSSOP (PWP) | 28 2500 | LARGE T&R Yes NIPDAU Level-3-260C-168 HR -40 to 125 DRV8425
+DRV8425PWPR.A Active Production HTSSOP (PWP) | 28 2500 | LARGE T&R Yes NIPDAU Level-3-260C-168 HR -40 to 125 DRV8425
+DRV8425RGER Active Production VQFN (RGE) | 24 3000 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -40 to 125 DRV
+8425
+DRV8425RGER.A Active Production VQFN (RGE) | 24 3000 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -40 to 125 DRV
+8425
+ 
+(1) Status:  For more details on status, see our product life cycle.
+ 
+(2) Material type:  When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance,
+reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes or possible discontinuation. If available for ordering, purchases will be subject to an additional
+waiver at checkout, and are intended for early internal evaluation purposes only. These items are sold without warranties of any kind.
+ 
+(3) RoHS values:  Yes, No, RoHS Exempt. See the TI RoHS Statement for additional information and value definition.
+ 
+(4) Lead finish/Ball material:  Parts may have multiple material finish options. Finish options are separated by a vertical ruled line. Lead finish/Ball material values may wrap to two lines if the finish value exceeds the maximum
+column width.
+ 
+(5) MSL rating/Peak reflow:  The moisture sensitivity level ratings and peak solder (reflow) temperatures. In the event that a part has multiple moisture sensitivity ratings, only the lowest level per JEDEC standards is shown.
+Refer to the shipping label for the actual reflow temperature that will be used to mount the part to the printed circuit board.
+ 
+(6) Part marking:  There may be an additional marking, which relates to the logo, the lot trace code information, or the environmental category of the part.
+ 
+Multiple part markings will be inside parentheses. Only one part marking contained in parentheses and separated by a "~" will appear on a part. If a line is indented then it is a continuation of the previous line and the two
+combined represent the entire part marking for that device.
+ 
+Addendum-Page 1
+===== PAGE 50 =====
+PACKAGE OPTION ADDENDUM
+www.ti.com 9-Nov-2025
+Important Information and Disclaimer:The information provided on this page represents TI's knowledge and belief as of the date that it is provided. TI bases its knowledge and belief on information provided by third parties, and
+makes no representation or warranty as to the accuracy of such information. Efforts are underway to better integrate information from third parties. TI has taken and continues to take reasonable steps to provide representative
+and accurate information but may not have conducted destructive testing or chemical analysis on incoming materials and chemicals. TI and TI suppliers consider certain information to be proprietary, and thus CAS numbers
+and other limited information may not be available for release.
+ 
+In no event shall TI's liability arising out of such information exceed the total purchase price of the TI part(s) at issue in this document sold by TI to Customer on an annual basis.
+ 
+Addendum-Page 2
+===== PAGE 51 =====
+PACKAGE MATERIALS INFORMATION
+  
+www.ti.com 3-Sep-2026
+TAPE AND REEL INFORMATION
+Reel Width (W1)
+REEL DIMENSIONS
+A0
+B0
+K0
+W
+Dimension designed to accommodate the component length
+Dimension designed to accommodate the component thickness
+Overall width of the carrier tape
+Pitch between successive cavity centers
+Dimension designed to accommodate the component width
+TAPE DIMENSIONS
+K0  P1
+B0 W
+A0Cavity
+QUADRANT ASSIGNMENTS FOR PIN 1 ORIENTATION IN TAPE
+Pocket Quadrants
+Sprocket Holes
+Q1 Q1Q2 Q2
+Q3 Q3Q4 Q4 User Direction of Feed
+P1
+Reel
+Diameter
+ 
+*All dimensions are nominal
+Device Package
+Type
+Package
+Drawing
+Pins SPQ Reel
+Diameter
+(mm)
+Reel
+Width
+W1 (mm)
+A0
+(mm)
+B0
+(mm)
+K0
+(mm)
+P1
+(mm)
+W
+(mm)
+Pin1
+Quadrant
+DRV8424PWPR HTSSOP PWP 28 2500 330.0 16.4 6.75 10.1 1.8 12.0 16.0 Q1
+DRV8424RGER VQFN RGE 24 3000 330.0 12.4 4.25 4.25 1.15 8.0 12.0 Q2
+DRV8425PWPR HTSSOP PWP 28 2500 330.0 16.4 6.75 10.1 1.8 12.0 16.0 Q1
+DRV8425RGER VQFN RGE 24 3000 330.0 12.4 4.25 4.25 1.15 8.0 12.0 Q2
+Pack Materials-Page 1
+===== PAGE 52 =====
+PACKAGE MATERIALS INFORMATION
+  
+www.ti.com 3-Sep-2026
+TAPE AND REEL BOX DIMENSIONS
+Width (mm)
+W L
+H
+ 
+*All dimensions are nominal
+Device Package Type Package Drawing Pins SPQ Length (mm) Width (mm) Height (mm)
+DRV8424PWPR HTSSOP PWP 28 2500 353.0 353.0 32.0
+DRV8424RGER VQFN RGE 24 3000 360.0 360.0 36.0
+DRV8425PWPR HTSSOP PWP 28 2500 353.0 353.0 32.0
+DRV8425RGER VQFN RGE 24 3000 360.0 360.0 36.0
+Pack Materials-Page 2
+===== PAGE 53 =====
+www.ti.com
+GENERIC PACKAGE VIEW
+This image is a representation of the package family, actual package may vary.
+Refer to the product data sheet for package details.
+ TSSOP - 1.2 mm max height
+TM
+PowerPADPWP 28
+SMALL OUTLINE PACKAGE4.4 x 9.7, 0.65 mm pitch
+4224765/B
+===== PAGE 54 =====
+GENERIC PACKAGE VIEW
+Images above are just a representation of the package family, actual package may vary.
+Refer to the product data sheet for package details.
+RGE 24 VQFN - 1 mm max height
+PLASTIC QUAD FLATPACK - NO LEAD
+4204104/H
+
+===== PAGE 55 =====
+www.ti.com
+PACKAGE OUTLINE
+C
+SEE TERMINAL
+DETAIL
+24X 0.3 0.2
+2.45 0.1
+24X 0.5 0.3
+1 MAX
+(0.2) TYP
+0.05
+0.00
+20X 0.5
+2X
+2.5
+2X 2.5
+A 4.1 3.9 B
+4.1
+3.9 0.3
+0.2
+0.5
+0.3
+VQFN - 1 mm max heightRGE0024B
+PLASTIC QUAD FLATPACK - NO LEAD
+4219013/A   05/2017
+PIN 1 INDEX AREA
+0.08 C
+SEATING PLANE
+1
+6 13
+18
+7 12
+24 19
+(OPTIONAL)
+PIN 1 ID
+0.1 C A B
+0.05
+EXPOSED
+THERMAL PAD
+25 SYMM
+SYMM
+NOTES:
+ 
+1. All linear dimensions are in millimeters. Any dimensions in parenthesis are for reference only. Dimensioning and tolerancing
+    per ASME Y14.5M. 
+2. This drawing is subject to change without notice. 
+3. The package thermal pad must be soldered to the printed circuit board for thermal and mechanical performance.
+SCALE  3.000
+DETAIL
+OPTIONAL TERMINAL
+TYPICAL
+===== PAGE 56 =====
+www.ti.com
+EXAMPLE BOARD LAYOUT
+0.07 MIN
+ALL AROUND
+0.07 MAX
+ALL AROUND
+24X (0.25)
+24X (0.6)
+( 0.2) TYP
+VIA
+20X (0.5)
+(3.8)
+(3.8)
+( 2.45)
+(R0.05)
+TYP
+(0.975) TYP
+VQFN - 1 mm max heightRGE0024B
+PLASTIC QUAD FLATPACK - NO LEAD
+4219013/A   05/2017
+SYMM
+1
+6
+7 12
+13
+18
+1924
+SYMM
+LAND PATTERN EXAMPLE
+EXPOSED METAL SHOWN
+SCALE:15X
+NOTES: (continued)
+ 
+4. This package is designed to be soldered to a thermal pad on the board. For more information, see Texas Instruments literature
+    number SLUA271 (www.ti.com/lit/slua271).
+5. Vias are optional depending on application, refer to device data sheet. If any vias are implemented, refer to their locations shown
+    on this view. It is recommended that vias under paste be filled, plugged or tented.
+25
+SOLDER MASK
+OPENING
+METAL UNDER
+SOLDER MASK
+SOLDER MASK
+DEFINED
+EXPOSED
+METAL
+METAL
+SOLDER MASK
+OPENING
+SOLDER MASK DETAILS
+NON SOLDER MASK
+DEFINED
+(PREFERRED)
+EXPOSED
+METAL
+===== PAGE 57 =====
+www.ti.com
+EXAMPLE STENCIL DESIGN
+24X (0.6)
+24X (0.25)
+20X (0.5)
+(3.8)
+(3.8)
+4X ( 1.08)
+(0.64)
+TYP
+(0.64) TYP
+(R0.05) TYP
+VQFN - 1 mm max heightRGE0024B
+PLASTIC QUAD FLATPACK - NO LEAD
+4219013/A   05/2017
+NOTES: (continued)
+ 
+6. Laser cutting apertures with trapezoidal walls and rounded corners may offer better paste release. IPC-7525 may have alternate
+   design recommendations. 
+ 
+25
+SYMM
+METAL
+TYP
+SOLDER PASTE EXAMPLE
+BASED ON 0.125 mm THICK STENCIL
+ 
+EXPOSED PAD 25
+78% PRINTED SOLDER COVERAGE BY AREA UNDER PACKAGE
+SCALE:20X
+SYMM
+1
+6
+7 12
+13
+18
+1924
+===== PAGE 58 =====
+IMPORTANT NOTICE AND DISCLAIMER
+TI PROVIDES TECHNICAL AND RELIABILITY DATA (INCLUDING DATASHEETS), DESIGN RESOURCES (INCLUDING REFERENCE 
+DESIGNS), APPLICATION OR OTHER DESIGN ADVICE, WEB TOOLS, SAFETY INFORMATION, AND OTHER RESOURCES “AS IS” 
+AND WITH ALL FAULTS, AND DISCLAIMS ALL WARRANTIES, EXPRESS AND IMPLIED, INCLUDING WITHOUT LIMITATION ANY 
+IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT OF THIRD 
+PARTY INTELLECTUAL PROPERTY RIGHTS.
+These resources are intended for skilled developers designing with TI products. You are solely responsible for (1) selecting the appropriate 
+TI products for your application, (2) designing, validating and testing your application, and (3) ensuring your application meets applicable 
+standards, and any other safety, security, regulatory or other requirements.
+These resources are subject to change without notice. TI grants you permission to use these resources only for development of an 
+application that uses the TI products described in the resource. Other reproduction and display of these resources is prohibited. No license 
+is granted to any other TI intellectual property right or to any third party intellectual property right. TI disclaims responsibility for, and you fully 
+indemnify TI and its representatives against any claims, damages, costs, losses, and liabilities arising out of your use of these resources.
+TI’s products are provided subject to TI’s Terms of Sale, TI’s General Quality Guidelines, or other applicable terms available either on 
+ti.com or provided in conjunction with such TI products. TI’s provision of these resources does not expand or otherwise alter TI’s applicable 
+warranties or warranty disclaimers for TI products. Unless TI explicitly designates a product as custom or customer-specified, TI products 
+are standard, catalog, general purpose devices.
+TI objects to and rejects any additional or different terms you may propose.
+IMPORTANT NOTICE
+Copyright © 2026, Texas Instruments Incorporated
+Last updated 10/2025
