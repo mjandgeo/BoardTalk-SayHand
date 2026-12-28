@@ -1,1 +1,2 @@
 {"round": 0, "time": "2026-12-29 03:26:19", "experiment": "baseline", "status": "baseline", "score_before": 98.42, "score_after": 98.42, "delta": 0.0, "failures": ["retrieval misses (2/19): 电源怎么进来, 一天怎么学完这两块板"]}
+{"round": 1, "time": "2026-12-29 03:26:21", "experiment": "faq_power_path", "status": "kept", "score_before": 98.42, "score_after": 99.21, "delta": 0.79, "duration_s": 0.8, "git": "committed", "failures": ["retrieval misses (1/19): 一天怎么学完这两块板"]}
