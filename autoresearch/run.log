@@ -1,0 +1,3 @@
+[2026-12-29 03:26:18] baseline eval ...
+[2026-12-29 03:26:19] baseline SCORE 98.42 | retrieval misses (2/19): 电源怎么进来, 一天怎么学完这两块板
+[2026-12-29 03:26:19] round 1: applying experiment faq_power_path (为 M1/M2 增加一条专门的“电源怎么进来”路径问答（J201/J203→保险→防反接→TVS→Buck→LDO），修复本地检索对口语问法的漏召回。)
