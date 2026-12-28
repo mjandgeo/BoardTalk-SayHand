@@ -3,6 +3,8 @@
 > **参赛话题：#嘉立创EDA AI生态热身赛**
 >
 > 本项目参加「AI 驱动硬件开发工具生态热身赛」AI Agent 赛道：把 **BoardTalk（嘉立创 EDA 电路导师）** 与 **SayHand（实时语音 + 屏幕指针交互）** 合并为一个可离线、可复现、可自动迭代的开源作品。
+>
+> 公开仓库：<https://github.com/mjandgeo/BoardTalk-SayHand>
 
 ## 一、我们要解决什么问题
 
@@ -22,7 +24,7 @@
 | 真实板数据 | **M1** MotorLab-V01 A 版：143 功能器件 + 4 安装孔、374 焊盘、78 功能网络（+6 NC）、1774 段走线、376 过孔、124.46×97.54 mm |
 | | **M2** MotorLab_V02 RevB：207 个位号（含 4 安装孔、9 DNP）、582 焊盘、113 功能网络（+6 NC，共 119）、2814 段走线、605 过孔、110×80 mm |
 | 互动课程 | M1 **12 步**、M2 **12 步**，每步含打比方、讲解、概念标签、真实位号定位、小测与解析；另 4 步 M1/M2 对比讲解 |
-| 预生成问答 | **293 条**（M1 116 / M2 170 / 通用 7），含 35 条人工精写 + 器件级自动扩展；全部本地毫秒级检索，无需等模型 |
+| 预生成问答 | **296 条**（M1 117 / M2 171 / 通用 8），含 40 条人工精写 + 器件级自动扩展；全部本地毫秒级检索，无需等模型 |
 | 交互板图 | 零依赖 SVG 渲染：板框、F.Cu/B.Cu 走线、过孔、焊盘、位号；缩放/平移/图层切换；点击器件高亮所在网络；课程自动镜头 + 金色指针环“点到” |
 | 学习讲义 | `content/curriculum.md`（约 2.2 万字）：学习路线、M1/M2 对照、布局八原则、术语表、10 道自测题与答案 |
 | 语音交互 | 浏览器支持 `webkitSpeechRecognition` 时可用中文语音命令：“下一步 / 上一步 / 讲解 U401 / 打开对比 / M2 / 暂停”；不支持则静默降级为点击+文字 |
@@ -74,7 +76,7 @@ python -X utf8 tests/run_tests.py
 | 案例 | 命令 | 输入 | 预期结果 |
 |---|---|---|---|
 | 案例 1：真实板数据解析 | `python -X utf8 tests/run_tests.py`（Case 1） | `assets/boards/Gemini_M1` / `Gemini_M2` 原始 KiCad 9 工程 | 解析出 M1 143 功能器件/78 功能网络/1774 走线/376 过孔，M2 203 器件/207 位号/113 功能网络/2814 走线/605 过孔；每步课程 focus 位号与网络全部在板数据中存在；REVIEW ONLY 状态存在 |
-| 案例 2：离线预生成问答 | 同上（Case 2） | 固定 10 条中文问题（C201、U401 发热、电源路径、M2 改动、布局原则…） | 每条 top1 命中预期位号/关键词，中位检索 < 50 ms，293 条问答 answer 均 ≥50 字 |
+| 案例 2：离线预生成问答 | 同上（Case 2） | 固定 10 条中文问题（C201、U401 发热、电源路径、M2 改动、布局原则…） | 每条 top1 命中预期位号/关键词，中位检索 < 50 ms，296 条问答 answer 均 ≥50 字 |
 | 案例 3：固定评测 + 静态检查 | 同上（Case 3） | `autoresearch/eval.py` | 总分 **100.00 / 100**，0 个 failure；`node --check web/app.js` 通过；无外部 CDN |
 | 附加：浏览器冒烟 | `D:/node.exe tests/ui_smoke.cjs`（需本机 playwright-core + Edge） | 打开 `web/index.html` | 渲染 147/207 个器件、点击器件出详情、切换 M2、进入对比模式无 JS 报错（本机实测通过） |
 
@@ -95,7 +97,7 @@ python -X utf8 autoresearch/run_loop.py --max-iterations 20 --interval-sec 0 --t
   - baseline **98.42**（2 条口语问法漏召回：`电源怎么进来`、`一天怎么学完这两块板`）
   - round 1 `faq_power_path`：新增 M1/M2 电源链专门问答 → **99.21（+0.79）保留 + git commit**
   - round 2 `faq_study_plan`：新增“一天怎么学完 M1 和 M2”学习计划问答 → **100.00（+0.79）保留 + git commit**
-  - round 3 `curriculum_note_rollback_test`：评分未提高 → **自动回滚**（验证回滚机制）
+  - round 3 `curriculum_note_rollback_test`：评分未提高（100.00 → 100.00）→ **自动回滚**（验证回滚机制，`autoresearch/rollback_test.py`，`restored_ok=true`）
 - 继续过夜迭代：在 `autoresearch/experiments/` 新增实验脚本并在 `experiments.json` 登记（`files` 必须列出所有会改动的文件以便自动备份/回滚），然后运行 `run_loop.py --time-budget-min 480 --interval-sec 60`。也可以接入本机 WorkBuddy 桥做模型评稿，但必须遵守只用本机已授权渠道、不打印密钥。
 
 ## 六、目录结构

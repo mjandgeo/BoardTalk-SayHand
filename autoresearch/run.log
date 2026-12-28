@@ -3,3 +3,6 @@
 [2026-12-29 03:26:19] round 1: applying experiment faq_power_path (为 M1/M2 增加一条专门的“电源怎么进来”路径问答（J201/J203→保险→防反接→TVS→Buck→LDO），修复本地检索对口语问法的漏召回。)
 [2026-12-29 03:26:21] round 1: KEPT faq_power_path score 98.42 -> 99.21 (+0.79) git=committed
 [2026-12-29 03:26:21] round 2: applying experiment faq_study_plan (增加 BOTH 板的“一天怎么学完 M1 和 M2”学习计划问答，修复学习路线类口语问题的检索。)
+[2026-12-29 03:26:22] round 2: KEPT faq_study_plan score 99.21 -> 100.00 (+0.79) git=committed
+[2026-12-29 03:26:22] reached stop-at score 100.00; stop.
+[2026-12-29 03:26:22] done: best=100.00 kept=2 reverted=0 failed=0 rounds=2
