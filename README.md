@@ -115,12 +115,12 @@ boardtalk/
 │  ├─ qa.py                   # 本地检索（位号 > 关键词 > 问句相似度）
 │  └─ serve.py                # 零依赖本地静态服务
 ├─ content/                   # 生成产物：lessons.json / faq.json / curriculum.md
-├─ assets/boards/             # Gemini_M1 / Gemini_M2 原始 KiCad 9 工程与库
-├─ research/                  # 工程评审资料（M1/M2 评审报告、DRV8425 手册文本等）
+├─ assets/boards/             # Gemini_M1 / Gemini_M2 原始 KiCad 9 板文件（.kicad_pcb/.kicad_sch/.kicad_pro）
+├─ docs/reference/            # 精选评审资料摘录：M1/M2 README、当前状态、DRV8425 手册文本
 ├─ sayhand/                   # 合并进来的 SayHand 语音桥与 ASR worker（WorkBuddy deepseek-v4.1-flash）
 ├─ autoresearch/              # 固定评测、实验与自动回滚循环、测试集、结果记录
 ├─ tests/                     # 3 个可运行测试案例 + 浏览器冒烟脚本
-├─ docs/                      # 赛事合规清单、SayHand 合并说明、界面截图
+├─ docs/                      # 赛事合规清单、SayHand 合并说明、参考摘录、界面截图
 └─ README.md                  # 含参赛话题 #嘉立创EDA AI生态热身赛
 ```
 
@@ -132,7 +132,7 @@ boardtalk/
 
 ## 八、赛事合规与当前状态（诚实声明）
 
-- 已满足/已具备：公开 GitHub 仓库要求（见 `docs/赛事要求与合规清单.md`，仓库地址在提交前补充）、中文 README、参赛话题 `#嘉立创EDA AI生态热身赛`、至少 3 个可运行测试案例、连续真实 commit 记录（auto-research 保留实验逐轮 commit）、真实板文件证据链、演示截图。
+- 已满足/已具备：公开 GitHub 仓库 <https://github.com/mjandgeo/BoardTalk-SayHand>、中文 README、参赛话题 `#嘉立创EDA AI生态热身赛`、至少 3 个可运行测试案例、连续真实 commit 记录（已导入 5 个提交，auto-research 保留实验逐轮 commit）、真实板文件证据链、演示截图。
 - 尚未完成（不虚构）：**报名立项**需本人嘉立创账号操作；**项目演示视频**尚未录制；**模型兼容性**目前仅实测 WorkBuddy/CodeBuddy 渠道的 DeepSeek V4.1 Flash（离线问答本身不依赖模型，后续可加多模型接入验证以争取兼容性加分）；M1/M2 是 REVIEW ONLY 学习样本，不可投板送电；真人对麦克风语音交互待实测。
 - 下一步路线：
   1. 用本人账号完成赛事报名立项并把本仓库设为 GitHub 公开；
