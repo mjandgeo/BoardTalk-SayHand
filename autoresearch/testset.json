@@ -1,0 +1,24 @@
+{
+  "description": "Fixed BoardTalk retrieval test set. Pass = top1 answer from web/data/qa.json matches expected refs/words (board filter applied).",
+  "queries": [
+    {"q": "C201是什么", "board": "M1", "expect_refs": ["C201"]},
+    {"q": "U401为什么会热", "board": "M2", "expect_refs": ["U401"], "expect_words": ["热", "过孔"]},
+    {"q": "M1和M2区别", "board": null, "expect_words": ["M1", "M2", "区别", "RevB"]},
+    {"q": "电源怎么进来", "board": "M1", "expect_words": ["J201", "F201", "保险", "12V"]},
+    {"q": "为什么晶振要靠近MCU", "board": "M1", "expect_words": ["晶振", "短", "噪声", "Y101"]},
+    {"q": "DRV8425散热怎么做", "board": "M2", "expect_refs": ["U401"], "expect_words": ["热过孔", "PowerPAD", "散热"]},
+    {"q": "RS485用什么芯片", "board": null, "expect_words": ["THVD1410", "MAX3485", "U501"]},
+    {"q": "布局原则", "board": null, "expect_words": ["布局", "地平面", "回流", "去耦", "热过孔"]},
+    {"q": "去耦电容为什么靠近电源脚", "board": null, "expect_words": ["去耦", "电源", "芯片", "靠近"]},
+    {"q": "为什么不能直接投板", "board": null, "expect_words": ["REVIEW", "防坠", "投板", "上电"]},
+    {"q": "U201降压芯片", "board": "M1", "expect_refs": ["U201"]},
+    {"q": "M2改了什么", "board": "M2", "expect_words": ["RevB", "SMBJ15A", "热过孔", "M1"]},
+    {"q": "D202有什么问题", "board": "M1", "expect_words": ["SMBJ26A", "42.1", "钳位"]},
+    {"q": "L201有什么隐患", "board": "M1", "expect_words": ["饱和", "2.1A", "68"]},
+    {"q": "Q201怎么防反接", "board": "M2", "expect_refs": ["Q201"], "expect_words": ["P-MOS", "防反接"]},
+    {"q": "SN74LVC1T45是什么", "board": "M2", "expect_refs": ["U502", "U503"], "expect_words": ["电平", "串口屏", "倒灌"]},
+    {"q": "RS-485终端电阻", "board": null, "expect_words": ["120", "终端", "J502", "R505"]},
+    {"q": "下一步", "board": null, "expect_words": ["从哪", "开始", "步骤", "先看"]},
+    {"q": "一天怎么学完这两块板", "board": null, "expect_words": ["计划", "上午", "下午", "一天", "学完"]}
+  ]
+}

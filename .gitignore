@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+web/screenshot-*.png
+web/.screenshot-*.png
+tests/__pycache__/
+autoresearch/reports/eval-round-*.json
+autoresearch/reports/eval-baseline.json
+*.tmp
+.DS_Store

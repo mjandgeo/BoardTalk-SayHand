@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoardTalk · 板书｜M1 / M2 电机驱动板互动导师</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">板</div>
+      <div>
+        <div class="title">BoardTalk <span class="dot">·</span> 板书</div>
+        <div class="subtitle">嘉立创 EDA 电路导师 × SayHand 交互 · M1 / M2 电机驱动板</div>
+      </div>
+    </div>
+    <div class="board-tabs" role="tablist">
+      <button class="board-tab active" data-board="M1">M1 <small>A 版等网重画</small></button>
+      <button class="board-tab" data-board="M2">M2 <small>RevB 重设计</small></button>
+      <button class="board-tab compare-tab" id="btn-compare">M1 vs M2 <small>对比</small></button>
+    </div>
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="lesson">课程讲解</button>
+      <button class="mode-tab" data-mode="explore">自由探索</button>
+      <button class="mode-tab" data-mode="qa">问答</button>
+    </div>
+  </header>
+
+  <div class="review-banner" id="review-banner">
+    <span class="badge-warn">REVIEW ONLY</span>
+    <span id="banner-text">仅供学习与工程评审 · 严禁直接投板、上电或连接电机负载</span>
+  </div>
+
+  <div class="search-row" id="search-row">
+    <input id="global-search" type="text" placeholder="搜索位号 / 器件 / 网络 / 关键词（如 U401、BUCK_SW、TVS）" autocomplete="off">
+    <div class="search-results" id="search-results" hidden></div>
+  </div>
+
+  <main class="workspace">
+    <section class="stage">
+      <div class="stage-toolbar">
+        <div class="board-meta" id="board-meta">
+          <strong id="board-name">MotorLab-V01 M1</strong>
+          <span id="board-desc"></span>
+        </div>
+        <div class="tools">
+          <label class="layer-toggle"><input type="checkbox" id="chk-fcu" checked> <span class="swatch fcu"></span>F.Cu 顶层</label>
+          <label class="layer-toggle"><input type="checkbox" id="chk-bcu" checked> <span class="swatch bcu"></span>B.Cu 底层</label>
+          <label class="layer-toggle"><input type="checkbox" id="chk-labels" checked> 位号</label>
+          <button class="icon-btn" id="btn-zoom-in" title="放大">＋</button>
+          <button class="icon-btn" id="btn-zoom-out" title="缩小">－</button>
+          <button class="icon-btn" id="btn-fit" title="适配全板">⤢</button>
+          <button class="icon-btn voice-btn" id="btn-voice" title="语音控制">🎙 语音</button>
+        </div>
+      </div>
+
+      <div class="board-viewport" id="board-viewport">
+        <svg id="board-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PCB 矢量图"></svg>
+        <div class="pointer-label" id="pointer-label"></div>
+        <div class="tooltip" id="tooltip"></div>
+        <div class="voice-indicator" id="voice-indicator">语音待命</div>
+        <div class="legend">
+          <span><i class="lg fcu"></i>F.Cu</span>
+          <span><i class="lg bcu"></i>B.Cu</span>
+          <span><i class="lg via"></i>过孔</span>
+          <span><i class="lg pad"></i>焊盘</span>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <div class="status-line" id="status-line">点击板上任意器件，或开始课程讲解。</div>
+        <div class="quick-chips" id="quick-chips">
+          <button data-q="这块板是干什么的">这块板是干什么的</button>
+          <button data-q="为什么晶振要靠近MCU">为什么晶振靠近 MCU</button>
+          <button data-q="DRV8425散热怎么做">DRV8425 散热</button>
+          <button data-q="M1和M2区别">M1 和 M2 区别</button>
+          <button data-q="布局原则">布局原则</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="side-card lesson-card" id="lesson-card">
+        <div class="card-head">
+          <span class="card-kicker">课程讲解</span>
+          <span class="step-progress" id="step-progress">1 / 12</span>
+        </div>
+        <h2 id="lesson-title">加载中…</h2>
+        <div class="lesson-intro" id="lesson-intro"></div>
+        <div class="lesson-body" id="lesson-body">
+          <div class="block analogy"><div class="block-label">打比方</div><div id="lesson-analogy"></div></div>
+          <div class="block narration"><div class="block-label">讲解</div><div id="lesson-narration"></div></div>
+          <div class="concepts" id="lesson-concepts"></div>
+          <div class="focus-refs" id="lesson-focus"></div>
+          <div class="quiz" id="lesson-quiz"></div>
+        </div>
+        <div class="lesson-controls">
+          <button class="ghost-btn" id="btn-prev">← 上一步</button>
+          <button class="primary-btn" id="btn-next">下一步 →</button>
+          <button class="ghost-btn" id="btn-auto">▶ 自动</button>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <div class="side-card info-card" id="info-card">
+        <div class="card-head">
+          <span class="card-kicker">器件详情</span>
+          <button class="link-btn" id="btn-clear-sel">取消选中</button>
+        </div>
+        <div id="comp-empty" class="muted">点击电路板上的元件，或从搜索结果中选择，查看它在电路中的作用与连接。</div>
+        <div id="comp-info" hidden>
+          <div class="comp-title"><span id="comp-ref" class="ref-badge">U101</span><span id="comp-role" class="role-text"></span></div>
+          <div class="comp-meta" id="comp-meta"></div>
+          <div class="comp-summary" id="comp-summary"></div>
+          <div class="comp-nets" id="comp-nets"></div>
+          <div class="related-qa" id="related-qa"></div>
+        </div>
+      </div>
+
+      <div class="side-card qa-card" id="qa-card">
+        <div class="card-head">
+          <span class="card-kicker">即时问答 <span class="instant-badge">本地预生成 · 毫秒级</span></span>
+        </div>
+        <div class="qa-input-row">
+          <input id="qa-input" type="text" placeholder="例如：C201是什么 / U401为什么会热 / 布局原则" autocomplete="off">
+          <button id="qa-send" class="primary-btn">提问</button>
+        </div>
+        <div class="qa-timing" id="qa-timing"></div>
+        <div class="qa-answer" id="qa-answer">
+          <div class="muted">今晚已经把常见问答提前生成好：输入问题或点击下方推荐，离线立即得到答案。</div>
+        </div>
+        <div class="qa-suggest" id="qa-suggest"></div>
+      </div>
+
+      <div class="side-card compare-card" id="compare-card" hidden>
+        <div class="card-head"><span class="card-kicker">M1 vs M2 关键差异</span></div>
+        <div id="compare-content"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6342 @@
+{
+ "entries": [
+  {
+   "id": "m1-f1",
+   "board": "M1",
+   "question": "这块 M1 板子到底是干什么的？",
+   "answer": "M1 是一块 12V 供电的三轴电机控制板（MotorLab-V01 A 版等网重画）：U101 STM32F103C8T6 发出 X/Y/Z 三轴的 STEP/DIR/EN 命令，读取限位与故障信号，带 RS-485 和串口屏接口，还有一路 DRV8425 双 H 桥演示驱动。板上有 143 个功能器件 + 4 个安装孔、78 个功能网络，尺寸约 124.46×97.54mm 双层板。它是 REVIEW ONLY 工程评审核，不能直接投板或送电。",
+   "refs": [
+    "U101",
+    "U201",
+    "U401",
+    "U501"
+   ],
+   "nets": [],
+   "keywords": [
+    "是什么板",
+    "干什么",
+    "介绍",
+    "功能",
+    "M1"
+   ],
+   "category": "学习",
+   "source": "curated"
+  },
+  {
+   "id": "m1-f2",
+   "board": "M1",
+   "question": "小白应该从哪一步开始看这块板？",
+   "answer": "建议按“总—分—总”顺序：先看整体功能（U101、J201、J301、U401、U501 的位置），再沿电源链 J201→F201→D201→D202→U201→L201→U202 看供电，然后看 MCU 最小系统（U101、Y101、SW101），再看驱动 U401 和通信 U501，最后按功能分区总结布局原则。本站左侧/右下角的课程步骤就是按这个顺序设计的，点击“开始讲解”会逐步高亮对应器件和区域。",
+   "refs": [
+    "J201",
+    "U101",
+    "U201"
+   ],
+   "nets": [
+    "VIN_PROT"
+   ],
+   "keywords": [
+    "从哪看起",
+    "怎么学",
+    "顺序",
+    "小白",
+    "入门"
+   ],
+   "category": "学习",
+   "source": "curated"
+  },
+  {
+   "id": "m1-f3",
+   "board": "M1",
+   "question": "为什么 M1 的 C106 特别被提到？",
+   "answer": "C106 是接在 VDDA 与 GND 之间的 100nF 去耦电容。M1 按等网原则保留原值 100nF；ST 的 STM32F103 数据手册 Fig.14 建议 VDDA 旁路另配 10nF（与 1µF 的 C105 组合），以更好滤除高频噪声。它不影响连通性，但属于模拟电源完整性优化项，已列为 ECO 由 M2 复核。",
+   "refs": [
+    "C106",
+    "C105",
+    "R106"
+   ],
+   "nets": [
+    "VDDA"
+   ],
+   "keywords": [
+    "C106",
+    "VDDA",
+    "去耦",
+    "100nF",
+    "10nF"
+   ],
+   "category": "主控",
+   "source": "curated"
+  },
+  {
+   "id": "m1-f4",
+   "board": "M1",
+   "question": "D202 SMBJ26A 有什么问题？为什么说是 P0 风险？",
+   "answer": "D202 是接在 VIN_PROT 与 GND 之间的 TVS，SMBJ26A 的反向截止电压 26V，但最大钳位电压约 42.1V。整板输入是 12V，而 DRV8425 绝对最大耐压 35V、保险丝 F201 额定 32V、电解电容 C204/C404 与 SS54 只有 35–40V。一旦浪涌发生，TVS 可能在保护前就让后级过压损坏。M2 改用 SMBJ15A（钳位约 24.4V）并分双路保护。",
+   "refs": [
+    "D202",
+    "F201",
+    "U401"
+   ],
+   "nets": [
+    "VIN_PROT"
+   ],
+   "keywords": [
+    "D202",
+    "SMBJ26A",
+    "TVS",
+    "钳位",
+    "过压"
+   ],
+   "category": "电源",
+   "source": "curated"
+  },
+  {
+   "id": "m1-f5",
+   "board": "M1",
+   "question": "M1 的防反接为什么效率低？",
+   "answer": "M1 用 D201（SS54 肖特基二极管）串联在 12V 输入里做防反接。二极管导通有约 0.4–0.5V 压降，输入 1.365A 时损耗约 0.586W、结温预算约 86°C，还会让后级电压变低。M2 改用 Q201（AO4407A P-MOS）高端防反接，导通电阻很小，同电流损耗约 0.0327W，降低约 18 倍。",
+   "refs": [
+    "D201"
+   ],
+   "nets": [
+    "/P2_Power/VIN_F",
+    "VIN_PROT"
+   ],
+   "keywords": [
+    "D201",
+    "防反接",
+    "SS54",
+    "发热",
+    "损耗"
+   ],
+   "category": "电源",
+   "source": "curated"
+  },
+  {
+   "id": "m1-f6",
+   "board": "M1",
+   "question": "L201 电感和 XL1509 有什么隐患？",
+   "answer": "M1 的 L201 标称 68µH、饱和电流 2.1A，且料号是 SRR1260-680M、封装字符串却写 SRR1280-150M；12V→5V/2A 时峰值电流约 2.18A，已超过 2.1A 饱和点。U201 XL1509-5.0 是 SOP-8 封装，2A 连续输出时热预算结温可到约 197°C，远超 125°C。M2 换 47µH/3.2A 电感并修正焊盘，同时给出 5V 轨 ≤1.2A@45°C 的安全工作包络。",
+   "refs": [
+    "L201",
+    "U201",
+    "D203"
+   ],
+   "nets": [
+    "/P2_Power/BUCK_SW",
+    "5V"
+   ],
+   "keywords": [
+    "L201",
+    "电感",
+    "饱和",
+    "XL1509",
+    "过热"
+   ],
+   "category": "电源",
+   "source": "curated"
+  },
+  {
+   "id": "m1-f7",
+   "board": "M1",
+   "question": "为什么功率区和晶振要分开？",
+   "answer": "U201/L201/D203 组成的 Buck 开关节点 BUCK_SW 电压高速跳变，是板上的主要噪声源；而 Y101 8MHz 晶振是高频小信号振荡器，走线长或靠近噪声会频偏/不起振。因此布局时把功率转换放左下，把 MCU 与晶振放中上并让晶振走线短、下方完整地。交付报告也把“晶振距功率源隔离度”作为 Layout A/B 评分指标。",
+   "refs": [
+    "Y101",
+    "U201",
+    "L201",
+    "U101"
+   ],
+   "nets": [
+    "/P1_MCU/OSC_IN",
+    "/P2_Power/BUCK_SW"
+   ],
+   "keywords": [
+    "晶振",
+    "功率",
+    "隔离",
+    "布局",
+    "噪声"
+   ],
+   "category": "布局",
+   "source": "curated"
+  },
+  {
+   "id": "m1-f8",
+   "board": "M1",
+   "question": "为什么电机驱动 U401 要靠近 J401/J402 端子？",
+   "answer": "U401 的 AOUT1/AOUT2、BOUT1/BOUT2 是 H 桥输出，要承载电机相电流，而且电流方向高速切换。把 U401 放在板下边、J401/J402 就在旁边，可以让输出走线短而粗、回路面积小，降低压降和辐射；VM 去耦电容 C404/C405、电荷泵 C408、VREF 分压 R403/R404 也都紧贴芯片引脚放置。",
+   "refs": [
+    "U401",
+    "J401",
+    "J402",
+    "C404",
+    "C408"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_AOUT1",
+    "/P4_DRV8425/DRV_BOUT1"
+   ],
+   "keywords": [
+    "电机驱动",
+    "U401",
+    "端子",
+    "靠近",
+    "走线"
+   ],
+   "category": "驱动",
+   "source": "curated"
+  },
+  {
+   "id": "m1-f9",
+   "board": "M1",
+   "question": "RS-485 的 120Ω 电阻和 J502 是干嘛的？",
+   "answer": "R505（120Ω）是 RS-485 总线末端匹配电阻，J502 是它的选择跳线：短接 J502 后 R505 才接入 RS485_B 与 TERM_120 之间。长线通信时在两端各接 120Ω 可以吸收反射、减少波形振铃；短线或室内低速时可以只一端或不用。注意 M1 的 R506/R507 680Ω 偏置标了 DNP，加上 MAX3485 不是真失效安全，空闲态可靠性不足。",
+   "refs": [
+    "J502",
+    "R505",
+    "R506",
+    "R507"
+   ],
+   "nets": [
+    "/P5_Comm/RS485_A",
+    "/P5_Comm/RS485_B"
+   ],
+   "keywords": [
+    "485",
+    "120Ω",
+    "终端电阻",
+    "J502",
+    "匹配"
+   ],
+   "category": "通信",
+   "source": "curated"
+  },
+  {
+   "id": "m1-f10",
+   "board": "M1",
+   "question": "R405/R407/R409/R411 为什么是 DNP？",
+   "answer": "它们是 0Ω 电阻，串在 MCU 与 DRV8425 之间的 STEP/DIR/EN/NSLEEP 控制线上，标 DNP（默认不贴）。原意是在调试时把这些控制信号物理断开，把 MCU 与驱动芯片隔离，避免误触发或单独测试驱动；保留焊盘比割线更可恢复。M2 把这套隔离升级成 J403 2×4 跳线，插拔更方便。",
+   "refs": [
+    "R405",
+    "R407",
+    "R409",
+    "R411"
+   ],
+   "nets": [
+    "DRV_STEP",
+    "DRV_DIR",
+    "DRV_EN",
+    "DRV_NSLEEP"
+   ],
+   "keywords": [
+    "DNP",
+    "0Ω",
+    "隔离",
+    "DRV",
+    "调试"
+   ],
+   "category": "驱动",
+   "source": "curated"
+  },
+  {
+   "id": "m1-f11",
+   "board": "M1",
+   "question": "M1 的板框、层数和走线规模是怎样的？",
+   "answer": "从 KiCad PCB 解析：板框 124.46×97.536mm（约 12139mm²），双面板 F.Cu/B.Cu；共 147 个封装（143 个功能器件 + 4 个 M3 安装孔）、374 个焊盘、1774 段走线、总走线长度约 3002mm、376 个过孔、2 个铺铜区。顶层主要走信号和部分功率，底层大面积 GND 铺铜并打过孔缝合；交付报告实测 B.Cu 地铜覆盖率约 88.5%。",
+   "refs": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "nets": [
+    "GND"
+   ],
+   "keywords": [
+    "尺寸",
+    "层数",
+    "过孔",
+    "走线",
+    "参数"
+   ],
+   "category": "布局",
+   "source": "curated"
+  },
+  {
+   "id": "m1-f12",
+   "board": "M1",
+   "question": "这块板能直接投板或者接电机吗？",
+   "answer": "不能。M1 是 REVIEW ONLY 的等网重画/工程评审版本，不是量产定版：电源钳位与保险配合、电感饱和与 XL1509 热、DRV8425 散热、MAX3485 失效安全、限位 JTAG 复用等都需要修订；而且 12V 电源真实规格、XY 驱动器型号/电平、Z 轴防坠条件、串口屏型号与机箱尺寸都未冻结。制作/上电前必须完成 M2 及后续确认，并且 Z 轴垂直丝杆防坠安全未证实前绝不能通电带载。",
+   "refs": [
+    "D202",
+    "U401",
+    "U501"
+   ],
+   "nets": [
+    "VIN_PROT",
+    "VM"
+   ],
+   "keywords": [
+    "投板",
+    "送电",
+    "安全",
+    "REVIEW",
+    "能不能用"
+   ],
+   "category": "学习",
+   "source": "curated"
+  },
+  {
+   "id": "m1-f13",
+   "board": "M1",
+   "question": "STM32 的 VDDA 和 3V3 是什么关系？",
+   "answer": "3V3 是数字电源，VDDA 是 MCU 内部模拟部分（ADC、复位/时钟相关模拟电路）的电源。M1 用 R106 0Ω 把 3V3 连到 VDDA，旁边放 C105 1µF 和 C106 100nF 做去耦，并留 TP105 测试点；目的是让模拟电源尽量干净。常见改进是把 0Ω 换成磁珠（M2 的 FB101）并补 10nF 高频去耦。",
+   "refs": [
+    "R106",
+    "C105",
+    "C106",
+    "TP105"
+   ],
+   "nets": [
+    "3V3",
+    "VDDA"
+   ],
+   "keywords": [
+    "VDDA",
+    "3V3",
+    "模拟电源",
+    "去耦",
+    "STM32"
+   ],
+   "category": "主控",
+   "source": "curated"
+  },
+  {
+   "id": "m1-f14",
+   "board": "M1",
+   "question": "BOOT0、SWD 和复位怎么配合下载/调试？",
+   "answer": "STM32 上电时采样 BOOT0 决定从主 Flash 正常启动还是进系统 Bootloader；J101 通过跳线帽把 BOOT0 接 3V3 或经 R103 10k 下拉到地。J102 是 SWD 接口（SWCLK/SWDIO/3V3/GND），接 ST-Link 等调试器可下载程序、单步调试。SW101 复位按键把 NRST 拉低，R102 10k 上拉到 3V3，C107 100nF 给复位脚滤波并形成上电延时。",
+   "refs": [
+    "J101",
+    "J102",
+    "SW101",
+    "R102",
+    "C107",
+    "R103"
+   ],
+   "nets": [
+    "/P1_MCU/BOOT0",
+    "/P1_MCU/NRST"
+   ],
+   "keywords": [
+    "BOOT0",
+    "SWD",
+    "复位",
+    "下载",
+    "调试"
+   ],
+   "category": "主控",
+   "source": "curated"
+  },
+  {
+   "id": "m1-f15",
+   "board": "M1",
+   "question": "为什么接口都排在板子上边？",
+   "answer": "J301–J309 这些轴控和限位/故障接口全部靠上边，并按 X→Y→Z 的顺序从左到右排开，原因有三：一是线束从板边出线，不用跨过板内器件；二是顺序固定，接线和排查不容易搞混；三是接口旁边紧贴 R/C 保护滤波元件，让 ESD/噪声在入口处就被处理，不往里传。这正是“连接器靠边、按功能分组”的布局原则。",
+   "refs": [
+    "J301",
+    "J302",
+    "J303",
+    "J304",
+    "J305",
+    "J306"
+   ],
+   "nets": [],
+   "keywords": [
+    "接口",
+    "板边",
+    "排列",
+    "布局",
+    "J301"
+   ],
+   "category": "布局",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f1",
+   "board": "M2",
+   "question": "M2（RevB）和 M1 最大的区别是什么？",
+   "answer": "M2 是 MotorLab_V02 RevB，从原理图到 PCB 重新设计：板框缩到 110×80mm，器件位号约 207 个（含 4 个安装孔，9 个 DNP），网络 119 个；核心是修复 M1 审计出的风险：双路独立 12V 供电 + PTC + SMBJ15A + P-MOS 防反接，L201 改 47µH/3.2A 并明确 5V 热包络，DRV8425 恢复 PowerPAD + 15 热过孔，轴控加 SN74AHCT125 缓冲与 JST-XH 防呆，RS-485 换 THVD1410，串口屏加 SN74LVC1T45 电平转换。",
+   "refs": [
+    "J203",
+    "J204",
+    "Q201",
+    "U401",
+    "U501"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_12V"
+   ],
+   "keywords": [
+    "M2",
+    "RevB",
+    "区别",
+    "改进",
+    "重设计"
+   ],
+   "category": "对比",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f2",
+   "board": "M2",
+   "question": "RevB 为什么把电源拆成 J203 和 J204 两路？",
+   "answer": "M1 用一个 DC-005 插座同时承担逻辑和电机演示电流，而 DC-005 本身载流只有 2~3A，很容易成为瓶颈和发热点。RevB 把逻辑 12V（J203→F201→Q201 防反接→VIN_PROT→D202）与电机演示 VM（J204→F202→D205→VM_EXT）分开，各自用 5.08mm 锁紧端子和 3A PTC，再通过 J202 三针跳线选择 VM 来源。这样既能分别限流/保护，也能物理断开电机支路先调逻辑。",
+   "refs": [
+    "J203",
+    "J204",
+    "F201",
+    "F202",
+    "J202"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_12V",
+    "/P2_Power_B/VM_EXT"
+   ],
+   "keywords": [
+    "双路",
+    "供电",
+    "J203",
+    "J204",
+    "独立"
+   ],
+   "category": "电源",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f3",
+   "board": "M2",
+   "question": "Q201 AO4407A 和 D204 是怎么防反接的？",
+   "answer": "Q201 是 P 沟道 MOSFET，串在 VIN_F 与 VIN_PROT 的高端路径上，栅极通过电阻/稳压管网络参考输入电压。正接时 Vgs 合适，MOS 完全导通，导通电阻仅几十毫欧，1.365A 损耗约 0.0327W；反接时 MOS 关断，阻止电流。D204（BZT52C12，12V 稳压管）接在栅源之间，防止输入浪涌把 Vgs 打穿。相比 M1 的 SS54 二极管，效率高约 18 倍。",
+   "refs": [
+    "Q201",
+    "D204",
+    "D202"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_F",
+    "/P2_Power_B/VIN_PROT"
+   ],
+   "keywords": [
+    "Q201",
+    "防反接",
+    "P-MOS",
+    "AO4407A",
+    "D204"
+   ],
+   "category": "电源",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f4",
+   "board": "M2",
+   "question": "SMBJ15A 和 M1 的 SMBJ26A 有什么不同？",
+   "answer": "两者都是 TVS，但 SMBJ15A 的反向工作电压 15V、最大钳位约 24.4V；M1 的 SMBJ26A 钳位约 42.1V。12V 系统里后级 DRV8425 绝对最大 35V、PTC 30V、电解电容 35V、SS54 40V；用 42.1V 的钳位等于没保护住，所以 RevB 换 SMBJ15A（D202 保护逻辑、D205 保护 VM），对所有后级器件保留至少约 10V 耐压裕量。",
+   "refs": [
+    "D202",
+    "D205"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_PROT",
+    "VM"
+   ],
+   "keywords": [
+    "SMBJ15A",
+    "TVS",
+    "钳位",
+    "过压",
+    "D202"
+   ],
+   "category": "电源",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f5",
+   "board": "M2",
+   "question": "RevB 的 5V 轨能带多大负载？为什么有热限制？",
+   "answer": "交付报告给出的连续安全工作包络是 5V 轨输出 ≤1.2A（环境温度 ≤45°C）；超过就必须用外部独立 5V DC-DC 供电。原因是 U201 XL1509-5.0 是 SOP-8 封装，12V→5V 压差大、线性损耗与开关损耗叠加，2A 连续时结温预算约 197°C，即使 RevB 强化铺铜仍约 153°C 超过 125°C 上限。L201 也按 47µH/3.2A 留了饱和裕量，但芯片散热才是瓶颈。",
+   "refs": [
+    "U201",
+    "L201",
+    "U202"
+   ],
+   "nets": [
+    "5V",
+    "/P2_Power_B/BUCK_SW"
+   ],
+   "keywords": [
+    "5V",
+    "1.2A",
+    "热预算",
+    "XL1509",
+    "带载"
+   ],
+   "category": "电源",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f6",
+   "board": "M2",
+   "question": "为什么 U401 底部要打 15 个热过孔？",
+   "answer": "U401（DRV8425PWPR）是 HTSSOP-28 带底部裸露 PowerPAD 的芯片，芯片热量主要通过底部焊盘导出。M1 的封装把热焊盘缩水约 27% 且没有热过孔，1.11A 演示时结温预算约 136°C。RevB 使用标准 5.3×3.0mm PowerPAD，在下面打 3×5 共 15 个热过孔连到另一层大面积铜，并配合分段钢网控制锡量，结温预算降到约 94°C。热过孔不是电气必需，而是散热“烟囱”。",
+   "refs": [
+    "U401"
+   ],
+   "nets": [
+    "VM",
+    "GND"
+   ],
+   "keywords": [
+    "热过孔",
+    "PowerPAD",
+    "DRV8425",
+    "散热",
+    "U401"
+   ],
+   "category": "驱动",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f7",
+   "board": "M2",
+   "question": "J403 和 J202 两个跳线分别隔离什么？",
+   "answer": "J403 是 2×4 跳线（默认 OPEN），把 MCU 侧的 DRV_STEP/DIR/EN/NSLEEP 与 U401 侧的 DRV_*_DRV 网络成组断开，相当于给演示驱动一个总电闸，避免调试逻辑时误驱动电机。J202 是 3P 跳线（默认 OPEN），在 VIN_PROT、VM_EXT 与 VM 之间选择，决定 DRV8425 的 VM 母线来自逻辑 12V 还是独立电机演示输入，也能完全悬空。两者共同保证“演示通道与 Z 轴外驱隔离”。",
+   "refs": [
+    "J403",
+    "J202"
+   ],
+   "nets": [
+    "VM",
+    "/P4_DRV8425_B/DRV_STEP_DRV"
+   ],
+   "keywords": [
+    "J403",
+    "J202",
+    "隔离",
+    "跳线",
+    "演示"
+   ],
+   "category": "驱动",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f8",
+   "board": "M2",
+   "question": "SN74AHCT125D 在板上有几颗、各管哪个轴？",
+   "answer": "RevB 用了 U301、U302、U303 三颗 SN74AHCT125D（四路三态缓冲器），分别对应 X、Y、Z 轴的 STEP/DIR/EN。它们由 VCC_AX 供电（J313 可选 3V3 或 5V），把 MCU 的 3.3V 输出转成 VCC_AX 域电平并增强驱动；每颗的第 4 路未用（标 unconnected）。J310/J311/J312 可把对应 OE 拉低/断开，使输出进入高阻态，方便外部驱动器单独调试。",
+   "refs": [
+    "U301",
+    "U302",
+    "U303",
+    "J310",
+    "J311",
+    "J312",
+    "J313"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/VCC_AX",
+    "X_STEP"
+   ],
+   "keywords": [
+    "SN74AHCT125",
+    "缓冲",
+    "U301",
+    "电平",
+    "轴控"
+   ],
+   "category": "通信",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f9",
+   "board": "M2",
+   "question": "THVD1410DR 比 MAX3485 好在哪？",
+   "answer": "M1 的 MAX3485 不是真正的失效安全（fail-safe）收发器：总线开路或空闲时输出不确定，靠 680Ω 偏置电阻在双 120Ω 终端下只能得到约 139mV，低于 200mV 门限，容易误触发。M2 换 TI THVD1410DR，它是 3.3V 真失效安全收发器，总线空闲/短路时 RO 输出确定高电平；同时保留 10Ω 串联浪涌电阻、SM712（D501）和 J502/R505 可选 120Ω 终端。",
+   "refs": [
+    "U501",
+    "D501",
+    "R505",
+    "J502"
+   ],
+   "nets": [
+    "/P5_Comm_B/RS485_A",
+    "/P5_Comm_B/RS485_B"
+   ],
+   "keywords": [
+    "THVD1410",
+    "MAX3485",
+    "RS485",
+    "失效安全",
+    "U501"
+   ],
+   "category": "通信",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f10",
+   "board": "M2",
+   "question": "U502/U503 SN74LVC1T45 是干嘛的？为什么串口屏要这样保护？",
+   "answer": "J501 串口屏可能是 3.3V 也可能是 5V 逻辑，直接接 3.3V MCU 会电平不匹配甚至倒灌烧引脚。U502/U503 是 SN74LVC1T45 单路双电源收发器，分别处理 TX 和 RX：一侧接 3V3，另一侧接 SCR_VIO（由 J505 选 3V3 或 5V），既完成电平转换又有 Ioff 特性——任一侧掉电时输出高阻，防止电流倒灌。再配合 J504 选屏幕供电、F501 PTC 和 D502 防倒灌，构成完整保护。",
+   "refs": [
+    "U502",
+    "U503",
+    "J501",
+    "J504",
+    "J505",
+    "F501",
+    "D502"
+   ],
+   "nets": [
+    "/P5_Comm_B/SCREEN_TX_LV",
+    "/P5_Comm_B/SCR_VIO"
+   ],
+   "keywords": [
+    "SN74LVC1T45",
+    "串口屏",
+    "电平转换",
+    "倒灌",
+    "U502"
+   ],
+   "category": "通信",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f11",
+   "board": "M2",
+   "question": "BAT54S（D301–D307）是怎么保护输入的？",
+   "answer": "BAT54S 是共阴极双肖特基二极管阵列：两个二极管分别从 GND 和 3V3（或 3V3_LIM）接到输入引脚。正常情况下输入在 0–3.3V 之间，两个二极管都不导通；如果外部线束带入高于 3V3 的电压，上二极管导通把电压钳在 3V3+压降；如果低于地，下二极管导通钳在 -压降。这样 MCU 引脚不会被静电/误接打坏。D301–D307 分别保护 X/Y/Z 限位、故障输入和 ESTOP。",
+   "refs": [
+    "D301",
+    "D302",
+    "D303",
+    "D304",
+    "D305",
+    "D306",
+    "D307"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/X_LIMIT_IO",
+    "ESTOP_IN"
+   ],
+   "keywords": [
+    "BAT54S",
+    "钳位",
+    "限位",
+    "保护",
+    "D301"
+   ],
+   "category": "主控",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f12",
+   "board": "M2",
+   "question": "为什么 RevB 把限位从 PB3/PB4 改到 PA4/PA5？",
+   "answer": "STM32F103 复位后 PB3/PB4 默认是 JTAG 调试功能（JTDO/NJTRST），必须先打开 AFIO 时钟并重映射才能当普通 GPIO；如果程序没做重映射或调试器占用，限位输入就会失效，对安全限位特别危险。RevB 把 X/Y/Z 限位迁到 PA4/PA5 等普通引脚，保留 SWD（PA13/PA14），并新增 PA3 作为硬件 ESTOP_IN，从引脚分配上消除隐患。",
+   "refs": [
+    "U101",
+    "J304",
+    "J305",
+    "J306",
+    "J314"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/X_LIMIT_IO",
+    "ESTOP_IN"
+   ],
+   "keywords": [
+    "PB3",
+    "PB4",
+    "PA4",
+    "PA5",
+    "JTAG",
+    "限位"
+   ],
+   "category": "主控",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f13",
+   "board": "M2",
+   "question": "RevB 的板框和走线规模是多少？",
+   "answer": "从 KiCad PCB 解析：RevB 板框 110×80mm（8800mm²），约 207 个封装位号（其中 4 个安装孔、9 个 DNP，如 J201、R333、R334、R405/R407/R409/R411、R506/R507），582 个焊盘，2814 段走线、总长约 5937mm、605 个过孔、3 个铺铜区。器件比 M1 多，走线和过孔自然更长更多；紧凑化的关键不是少器件，而是分区更合理、大电流路径更短。",
+   "refs": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "nets": [
+    "GND"
+   ],
+   "keywords": [
+    "尺寸",
+    "走线",
+    "过孔",
+    "参数",
+    "110x80"
+   ],
+   "category": "布局",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f14",
+   "board": "M2",
+   "question": "RevB 的安装孔和板边接口有什么讲究？",
+   "answer": "RevB 四个 M3 NPTH 安装孔 H1–H4 位于 110×80mm 板四角，距边 4.5mm，给机箱固定留空间；所有对外接口靠边并成排：上边 J301–J314 轴控/限位/故障，左下 J203/J204 电源端子，下中 J401/J402 电机演示端子，右边 J501 屏幕与 J503 485。这样线束都从四边出，不会跨过 MCU、晶振等敏感区域，也方便装配和检查。",
+   "refs": [
+    "H1",
+    "H2",
+    "J301",
+    "J203",
+    "J204",
+    "J401",
+    "J503"
+   ],
+   "nets": [],
+   "keywords": [
+    "安装孔",
+    "接口",
+    "板边",
+    "布局",
+    "H1"
+   ],
+   "category": "布局",
+   "source": "curated"
+  },
+  {
+   "id": "m2-f15",
+   "board": "M2",
+   "question": "这块 RevB 可以拿去直接打样上电吗？",
+   "answer": "不可以。RevB 仍是 REVIEW ONLY，仅用于工程评审与学习：外部 12V 电源真实规格、XY 驱动器确切型号/电平、Z 轴 57HS56-3004A-123 垂直丝杆的防坠与负载条件、串口屏型号与供电、机箱孔位等 5 项关键输入尚未冻结；板载 DRV8425 只允许 ≤1.11A 独立演示，绝不能等同于 Z 轴 3.0A 驱动。上电/接电机/投板前必须完成这些验证与安全确认。",
+   "refs": [
+    "U401",
+    "J203",
+    "J204"
+   ],
+   "nets": [
+    "VM"
+   ],
+   "keywords": [
+    "打样",
+    "上电",
+    "安全",
+    "REVIEW",
+    "投板"
+   ],
+   "category": "学习",
+   "source": "curated"
+  },
+  {
+   "id": "both-f1",
+   "board": "BOTH",
+   "question": "M1 和 M2 应该先学哪个？",
+   "answer": "建议先学 M1 再看 M2：M1 是 A 版等网重画，结构更“朴素”，容易看清三轴控制板的基本骨架（电源、MCU、轴控、驱动、通信）；M2 是在 M1 基础上针对审计问题做的 RevB 重设计，每处改动都能对应一个风险点。先 M1 建立全局图，再 M2 学习“设计评审如何改进布局与保护”，最后用对比模式复习九项关键改动。",
+   "refs": [
+    "U101",
+    "U201",
+    "U401"
+   ],
+   "nets": [],
+   "keywords": [
+    "先学哪个",
+    "顺序",
+    "M1",
+    "M2",
+    "对比学习"
+   ],
+   "category": "学习",
+   "source": "curated"
+  },
+  {
+   "id": "both-f2",
+   "board": "BOTH",
+   "question": "两块板共同的“三大链”是什么？",
+   "answer": "任何电机控制板都可以用三条链理解：① 电源链：入口→保护（保险/防反接/TVS）→12V→5V（Buck）→3.3V（LDO）→各芯片去耦；② 控制链：MCU→缓冲/电平转换→轴控接口/电机驱动/RS-485/串口屏；③ 回流与布局链：地平面、关键回路面积最小、晶振短近、热过孔、接口靠边。学完两条板，试着不看讲义在图上指出每条链上的器件。",
+   "refs": [
+    "J201",
+    "U201",
+    "U202",
+    "U101",
+    "U401",
+    "U501"
+   ],
+   "nets": [
+    "GND",
+    "5V",
+    "3V3",
+    "VM"
+   ],
+   "keywords": [
+    "三大链",
+    "电源链",
+    "控制链",
+    "回流",
+    "总结"
+   ],
+   "category": "学习",
+   "source": "curated"
+  },
+  {
+   "id": "both-f3",
+   "board": "BOTH",
+   "question": "为什么 PCB 布局里“地平面”这么重要？",
+   "answer": "所有信号和电源电流最终都要回到源端，回流走最短路径，通常就在信号线正下方的地平面上。地平面完整时回流面积小、阻抗低；如果被走线割裂，回流绕路会带来压降、串扰和 EMI。双层板通常把 B.Cu 大面积铺地，顶层信号尽量少跨分割，并打地过孔缝合两层地；M1 交付报告实测 B.Cu 地铜覆盖率约 88.5%，M2 也延续了这一做法并增加热/地过孔。",
+   "refs": [
+    "TP102",
+    "TP206",
+    "TP101"
+   ],
+   "nets": [
+    "GND"
+   ],
+   "keywords": [
+    "地平面",
+    "回流",
+    "EMI",
+    "铺铜",
+    "布局"
+   ],
+   "category": "布局",
+   "source": "curated"
+  },
+  {
+   "id": "both-f4",
+   "board": "BOTH",
+   "question": "去耦电容为什么必须靠近芯片电源脚？",
+   "answer": "芯片工作时电源脚电流是高速跳变的，去耦电容像芯片旁边的“小水塔”，就近提供瞬态电流，避免电流从远处电源绕一大圈带来电感和压降。电容与芯片引脚、地之间的环路面积越小，寄生电感越低，滤高频效果越好；典型做法是每个电源脚旁放 100nF，引脚电源入口再放 1µF–10µF 储能电容，如 M1 的 C101–C104、M2 的 C10x 与 C20x。",
+   "refs": [
+    "C101",
+    "C104",
+    "C105",
+    "C208",
+    "C209"
+   ],
+   "nets": [
+    "3V3",
+    "5V",
+    "GND"
+   ],
+   "keywords": [
+    "去耦",
+    "电容",
+    "靠近",
+    "电源脚",
+    "高频"
+   ],
+   "category": "布局",
+   "source": "curated"
+  },
+  {
+   "id": "both-f5",
+   "board": "BOTH",
+   "question": "立体一点：热过孔和铺铜是怎么帮芯片散热的？",
+   "answer": "芯片（特别是带底部裸露焊盘的 DRV8425）发热从硅片传到 PowerPAD，再焊到 PCB 铜皮。铜是良好的导热体，热过孔把顶层铜连到底层/内层大面积铜，相当于加了很多“烟囱”和散热片；同时铜面积越大、越连续，热扩散越好。这也是为什么 M2 恢复标准 PowerPAD 并打 15 个热过孔后，结温预算能从 136°C 降到约 94°C。",
+   "refs": [
+    "U401",
+    "C404",
+    "C405"
+   ],
+   "nets": [
+    "GND",
+    "VM"
+   ],
+   "keywords": [
+    "散热",
+    "热过孔",
+    "PowerPAD",
+    "铺铜",
+    "温度"
+   ],
+   "category": "布局",
+   "source": "curated"
+  },
+  {
+   "id": "both-f6",
+   "board": "BOTH",
+   "question": "为什么双层板也能做到比较快的信号和功率？",
+   "answer": "双层板靠三件事补足层数：① 合理的功能分区让大电流路径短、不交叉；② 底层尽量整片铺地，关键信号贴地走，回流面积小；③ 关键回路（Buck、电机输出、晶振）优先布局布线并紧贴器件，其他低速信号后走。M1 实布 1774 段/376 过孔、M2 2814 段/605 过孔，都做到所报 DRC 零违规/零未连接（据交付报告）；板层少不代表一定慢，布局和回路才是关键。",
+   "refs": [
+    "U201",
+    "U401",
+    "U101"
+   ],
+   "nets": [
+    "GND"
+   ],
+   "keywords": [
+    "双层板",
+    "性能",
+    "布局",
+    "回流",
+    "过孔"
+   ],
+   "category": "布局",
+   "source": "curated"
+  },
+  {
+   "id": "both-f7",
+   "board": "BOTH",
+   "question": "这个学习项目为什么强调“点到哪讲到哪”？",
+   "answer": "电路板是空间信息：只看文字很难把“U401 发热”和“它下面 15 个热过孔、旁边是 J401 端子”联系起来。BoardTalk 把真实 PCB 几何渲染出来，每一步课程自动把视角移到对应器件/区域并亮起指针环，点击任意器件还能看到它连接哪些网络、为什么会摆在这里；所有问答提前在本地准备好，所以点一下就能回答，无需等待模型。这是把 SayHand 的“语音+指针交互”与电路导师内容合并后的核心体验。",
+   "refs": [
+    "U401",
+    "U201",
+    "Y101"
+   ],
+   "nets": [
+    "GND",
+    "VM"
+   ],
+   "keywords": [
+    "BoardTalk",
+    "交互",
+    "点到哪讲到哪",
+    "预生成",
+    "速度"
+   ],
+   "category": "学习",
+   "source": "curated"
+  },
+  {
+   "id": "auto-m1-c106",
+   "board": "M1",
+   "question": "板上的 C106（100nF）是什么？它起什么作用？",
+   "answer": "VDDA 去耦：100nF 陶瓷电容，接在 VDDA 与 GND 之间，给 MCU 模拟电源去耦。M1 保留 100nF；ST 手册 Fig.14 建议 VDDA 另配 10nF（与 C105 1µF 搭配），列为后续 ECO 复核项，连接 GND、VDDA。 位置在 (50.5, 25.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C106"
+   ],
+   "nets": [
+    "GND",
+    "VDDA"
+   ],
+   "keywords": [
+    "C106",
+    "100nF",
+    "VDDA 去耦",
+    "mcu"
+   ],
+   "category": "主控",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-d201",
+   "board": "M1",
+   "question": "板上的 D201（SS54 40V/5A）是什么？它起什么作用？",
+   "answer": "防反接肖特基：SS54（40V/5A）肖特基二极管，串在 12V 输入回路里做防反接。正常导通有约 0.4–0.5V 压降，1A 以上会明显发热，所以效率不高——M2 改用了 P-MOS 方案，连接 VIN_F、VIN_PROT。 位置在 (20.0, 75.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D201"
+   ],
+   "nets": [
+    "/P2_Power/VIN_F",
+    "VIN_PROT"
+   ],
+   "keywords": [
+    "D201",
+    "SS54 40V/5A",
+    "防反接肖特基",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-d202",
+   "board": "M1",
+   "question": "板上的 D202（SMBJ26A Vrwm26V C127562）是什么？它起什么作用？",
+   "answer": "输入 TVS 钳位：SMBJ26A 瞬态抑制二极管（TVS）：想把输入浪涌钳在安全范围。但在 12V 系统里它的钳位电压高达 42.1V，超过 DRV8425 的 35V 绝对耐压和 32V 保险丝额定——这是 M1 遗留的 P0 风险，必须由 M2 修正，连接 GND、VIN_PROT。 位置在 (27.5, 75.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D202"
+   ],
+   "nets": [
+    "GND",
+    "VIN_PROT"
+   ],
+   "keywords": [
+    "D202",
+    "SMBJ26A Vrwm26V C127562",
+    "输入 TVS 钳位",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-d203",
+   "board": "M1",
+   "question": "板上的 D203（SS54 40V/5A）是什么？它起什么作用？",
+   "answer": "Buck 续流二极管：SS54（40V/5A）肖特基续流二极管：XL1509 内部开关关断时，电感电流通过它继续流动，形成完整回路。它和 U201、L201 围成的开关回路面积要尽量小，连接 BUCK_SW、GND。 位置在 (29.0, 54.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D203"
+   ],
+   "nets": [
+    "/P2_Power/BUCK_SW",
+    "GND"
+   ],
+   "keywords": [
+    "D203",
+    "SS54 40V/5A",
+    "Buck 续流二极管",
+    "power"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-d501",
+   "board": "M1",
+   "question": "板上的 D501（SM712）是什么？它起什么作用？",
+   "answer": "RS-485 TVS：SM712 是专门为 RS-485 设计的双路瞬态抑制阵列：接在 RS485_A、RS485_B 与 GND 之间，吸收总线上的静电和浪涌，连接 RS485_A、RS485_B、GND。 位置在 (103.5, 83.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D501"
+   ],
+   "nets": [
+    "/P5_Comm/RS485_A",
+    "/P5_Comm/RS485_B",
+    "GND"
+   ],
+   "keywords": [
+    "D501",
+    "SM712",
+    "RS-485 TVS",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-f201",
+   "board": "M1",
+   "question": "板上的 F201（2.5A/32V）是什么？它起什么作用？",
+   "answer": "输入保险丝：2.5A/32V 保险丝：过流时熔断保护后级。32V 额定相对 12V 输入和 TVS 钳位电压余量不足，M2 改为 3.0A/30V PTC 自恢复保险丝并拆分逻辑/电机两路，连接 VIN_F、VIN。 位置在 (13.0, 75.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "F201"
+   ],
+   "nets": [
+    "/P2_Power/VIN_F",
+    "VIN"
+   ],
+   "keywords": [
+    "F201",
+    "2.5A/32V",
+    "输入保险丝",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j101",
+   "board": "M1",
+   "question": "板上的 J101（BOOT0 SEL）是什么？它起什么作用？",
+   "answer": "BOOT0 选择：2P 排针：通过跳线帽选择 BOOT0 为 3V3 还是经 R103 下拉到 GND，决定 STM32 从 Flash 启动还是进入系统 Bootloader，连接 BOOT0、3V3。 位置在 (78.5, 41.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J101"
+   ],
+   "nets": [
+    "/P1_MCU/BOOT0",
+    "3V3"
+   ],
+   "keywords": [
+    "J101",
+    "BOOT0 SEL",
+    "BOOT0 选择",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j102",
+   "board": "M1",
+   "question": "板上的 J102（SWD）是什么？它起什么作用？",
+   "answer": "SWD 调试口：4P 排针：SWCLK、SWDIO、3V3、GND，连接 ST-Link/调试器下载和在线调试程序，连接 SWCLK、SWDIO、3V3、GND。 位置在 (120.5, 24.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J102"
+   ],
+   "nets": [
+    "/P1_MCU/SWCLK",
+    "/P1_MCU/SWDIO",
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "J102",
+    "SWD",
+    "SWD 调试口",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j201",
+   "board": "M1",
+   "question": "板上的 J201（DC005 5.5x2.1）是什么？它起什么作用？",
+   "answer": "12V 电源入口：DC-005 5.5×2.1 直流电源插座：整板 12V 从这里进入。M1 中逻辑电源和电机演示电源混在同一个插座上，M2 改成两个 5.08mm 锁紧端子分别供电，连接 GND、VIN。 位置在 (17.0, 88.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J201"
+   ],
+   "nets": [
+    "GND",
+    "VIN"
+   ],
+   "keywords": [
+    "J201",
+    "DC005 5.5x2.1",
+    "12V 电源入口",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j202",
+   "board": "M1",
+   "question": "板上的 J202（VM LINK）是什么？它起什么作用？",
+   "answer": "VM 隔离跳线：2P 跳线，连接 VIN_PROT 与 VM：拔掉后电机驱动功率母线 VM 与逻辑电源隔离，方便先单独调试逻辑。M2 改为 3P J202 可选连接 VIN_PROT/VM_EXT，连接 VIN_PROT、VM。 位置在 (36.5, 77.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J202"
+   ],
+   "nets": [
+    "VIN_PROT",
+    "VM"
+   ],
+   "keywords": [
+    "J202",
+    "VM LINK",
+    "VM 隔离跳线",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j301",
+   "board": "M1",
+   "question": "板上的 J301（STEP/DIR/EN/GND）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（STEP/DIR/EN/GND）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 X_DIR_IO、X_EN_IO、X_STEP_IO、GND。 位置在 (18.0, 5.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J301"
+   ],
+   "nets": [
+    "/P3_AxisIO/X_DIR_IO",
+    "/P3_AxisIO/X_EN_IO",
+    "/P3_AxisIO/X_STEP_IO",
+    "GND"
+   ],
+   "keywords": [
+    "J301",
+    "STEP/DIR/EN/GND",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j302",
+   "board": "M1",
+   "question": "板上的 J302（STEP/DIR/EN/GND）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（STEP/DIR/EN/GND）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 Y_DIR_IO、Y_EN_IO、Y_STEP_IO、GND。 位置在 (31.0, 5.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J302"
+   ],
+   "nets": [
+    "/P3_AxisIO/Y_DIR_IO",
+    "/P3_AxisIO/Y_EN_IO",
+    "/P3_AxisIO/Y_STEP_IO",
+    "GND"
+   ],
+   "keywords": [
+    "J302",
+    "STEP/DIR/EN/GND",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j303",
+   "board": "M1",
+   "question": "板上的 J303（STEP/DIR/EN/GND）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（STEP/DIR/EN/GND）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 Z_DIR_IO、Z_EN_IO、Z_STEP_IO、GND。 位置在 (44.0, 5.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J303"
+   ],
+   "nets": [
+    "/P3_AxisIO/Z_DIR_IO",
+    "/P3_AxisIO/Z_EN_IO",
+    "/P3_AxisIO/Z_STEP_IO",
+    "GND"
+   ],
+   "keywords": [
+    "J303",
+    "STEP/DIR/EN/GND",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j304",
+   "board": "M1",
+   "question": "板上的 J304（3V3/SIG/GND）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（3V3/SIG/GND）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 X_LIMIT_IO、3V3、GND。 位置在 (58.0, 5.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J304"
+   ],
+   "nets": [
+    "/P3_AxisIO/X_LIMIT_IO",
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "J304",
+    "3V3/SIG/GND",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j305",
+   "board": "M1",
+   "question": "板上的 J305（3V3/SIG/GND）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（3V3/SIG/GND）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 Y_LIMIT_IO、3V3、GND。 位置在 (68.0, 5.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J305"
+   ],
+   "nets": [
+    "/P3_AxisIO/Y_LIMIT_IO",
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "J305",
+    "3V3/SIG/GND",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j306",
+   "board": "M1",
+   "question": "板上的 J306（3V3/SIG/GND）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（3V3/SIG/GND）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 Z_LIMIT_IO、3V3、GND。 位置在 (78.0, 5.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J306"
+   ],
+   "nets": [
+    "/P3_AxisIO/Z_LIMIT_IO",
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "J306",
+    "3V3/SIG/GND",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j307",
+   "board": "M1",
+   "question": "板上的 J307（SIG/GND）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（SIG/GND）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 X_FAULT_IO、GND。 位置在 (88.0, 5.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J307"
+   ],
+   "nets": [
+    "/P3_AxisIO/X_FAULT_IO",
+    "GND"
+   ],
+   "keywords": [
+    "J307",
+    "SIG/GND",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j308",
+   "board": "M1",
+   "question": "板上的 J308（SIG/GND）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（SIG/GND）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 Y_FAULT_IO、GND。 位置在 (96.0, 5.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J308"
+   ],
+   "nets": [
+    "/P3_AxisIO/Y_FAULT_IO",
+    "GND"
+   ],
+   "keywords": [
+    "J308",
+    "SIG/GND",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j309",
+   "board": "M1",
+   "question": "板上的 J309（SIG/GND）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（SIG/GND）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 Z_FAULT_IO、GND。 位置在 (104.0, 5.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J309"
+   ],
+   "nets": [
+    "/P3_AxisIO/Z_FAULT_IO",
+    "GND"
+   ],
+   "keywords": [
+    "J309",
+    "SIG/GND",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j401",
+   "board": "M1",
+   "question": "板上的 J401（MOTOR A）是什么？它起什么作用？",
+   "answer": "电机 A 端子：3.81mm 2P 螺钉端子，接 DRV8425 的 AOUT1/AOUT2（A 相绕组）。大电流走线要短而粗，连接 DRV_AOUT1、DRV_AOUT2。 位置在 (53.5, 91.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J401"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_AOUT1",
+    "/P4_DRV8425/DRV_AOUT2"
+   ],
+   "keywords": [
+    "J401",
+    "MOTOR A",
+    "电机 A 端子",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j402",
+   "board": "M1",
+   "question": "板上的 J402（MOTOR B）是什么？它起什么作用？",
+   "answer": "电机 B 端子：3.81mm 2P 螺钉端子，接 DRV8425 的 BOUT1/BOUT2（B 相绕组）。位置靠板边，方便接电机线，连接 DRV_BOUT1、DRV_BOUT2。 位置在 (65.5, 91.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J402"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_BOUT1",
+    "/P4_DRV8425/DRV_BOUT2"
+   ],
+   "keywords": [
+    "J402",
+    "MOTOR B",
+    "电机 B 端子",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j501",
+   "board": "M1",
+   "question": "板上的 J501（SCREEN）是什么？它起什么作用？",
+   "answer": "串口屏接口：4P 排针：3V3/GND + SCREEN_TX/RX，用于连接串口屏。信号经 R501/R502 100Ω 串联电阻限流；M2 增加电平转换和防倒灌，连接 SCREEN_RX_IO、SCREEN_TX_IO、3V3、GND。 位置在 (120.5, 42.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J501"
+   ],
+   "nets": [
+    "/P5_Comm/SCREEN_RX_IO",
+    "/P5_Comm/SCREEN_TX_IO",
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "J501",
+    "SCREEN",
+    "串口屏接口",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j502",
+   "board": "M1",
+   "question": "板上的 J502（TERM SEL）是什么？它起什么作用？",
+   "answer": "120Ω 终端选择：2P 跳线：短接后把 120Ω 终端电阻 R505 接入 RS-485 B 线（另一端接 TERM_120），用于长线末端匹配，连接 RS485_B、TERM_120。 位置在 (95.5, 78.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J502"
+   ],
+   "nets": [
+    "/P5_Comm/RS485_B",
+    "/P5_Comm/TERM_120"
+   ],
+   "keywords": [
+    "J502",
+    "TERM SEL",
+    "120Ω 终端选择",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-j503",
+   "board": "M1",
+   "question": "板上的 J503（485 A/B/GND）是什么？它起什么作用？",
+   "answer": "RS-485 端子：3.81mm 3P 端子：RS-485 A、B 和 GND。SM712 就在旁边做总线浪涌保护，连接 RS485_A、RS485_B、GND。 位置在 (103.5, 91.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J503"
+   ],
+   "nets": [
+    "/P5_Comm/RS485_A",
+    "/P5_Comm/RS485_B",
+    "GND"
+   ],
+   "keywords": [
+    "J503",
+    "485 A/B/GND",
+    "RS-485 端子",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-l201",
+   "board": "M1",
+   "question": "板上的 L201（68uH 2.1A）是什么？它起什么作用？",
+   "answer": "功率电感：68µH、2.1A 饱和电流的功率电感，是 12V→5V 降压的储能元件。M1 存在料号与封装字符串不一致的问题（SRR1260-680M 对 SRR1280-150M），2A 负载下峰值电流可能超过 2.1A 导致饱和，连接 BUCK_SW、5V。 位置在 (15.5, 45.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "L201"
+   ],
+   "nets": [
+    "/P2_Power/BUCK_SW",
+    "5V"
+   ],
+   "keywords": [
+    "L201",
+    "68uH 2.1A",
+    "功率电感",
+    "power"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r405",
+   "board": "M1",
+   "question": "板上的 R405（0Ω/DNP）是什么？它起什么作用？",
+   "answer": "DRV 信号隔离 DNP：0Ω 电阻（标 DNP 不贴）：串在 DRV_STEP 与 DRV_STEP_DRV 之间，需要时断开 MCU 与驱动芯片的控制信号。M2 把这类隔离改成了 2×4 跳线 J403，更灵活，连接 DRV_STEP_DRV、DRV_STEP。 位置在 (47.0, 62.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R405"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_STEP_DRV",
+    "DRV_STEP"
+   ],
+   "keywords": [
+    "R405",
+    "0Ω/DNP",
+    "DRV 信号隔离 DNP",
+    "motor"
+   ],
+   "category": "驱动",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r407",
+   "board": "M1",
+   "question": "板上的 R407（0Ω/DNP）是什么？它起什么作用？",
+   "answer": "DRV 信号隔离 DNP：0Ω 电阻（DNP）：串在 DRV_DIR 与 DRV_DIR_DRV 之间，作用同 R405，连接 DRV_DIR_DRV、DRV_DIR。 位置在 (52.0, 62.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R407"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_DIR_DRV",
+    "DRV_DIR"
+   ],
+   "keywords": [
+    "R407",
+    "0Ω/DNP",
+    "DRV 信号隔离 DNP",
+    "motor"
+   ],
+   "category": "驱动",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r409",
+   "board": "M1",
+   "question": "板上的 R409（0Ω/DNP）是什么？它起什么作用？",
+   "answer": "DRV 信号隔离 DNP：0Ω 电阻（DNP）：串在 DRV_EN 与 DRV_EN_DRV 之间，连接 DRV_EN_DRV、DRV_EN。 位置在 (57.0, 62.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R409"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_EN_DRV",
+    "DRV_EN"
+   ],
+   "keywords": [
+    "R409",
+    "0Ω/DNP",
+    "DRV 信号隔离 DNP",
+    "motor"
+   ],
+   "category": "驱动",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r411",
+   "board": "M1",
+   "question": "板上的 R411（0Ω/DNP）是什么？它起什么作用？",
+   "answer": "DRV 信号隔离 DNP：0Ω 电阻（DNP）：串在 DRV_NSLEEP 与 DRV_NSLEEP_DRV 之间，连接 DRV_NSLEEP_DRV、DRV_NSLEEP。 位置在 (62.0, 62.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R411"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_NSLEEP_DRV",
+    "DRV_NSLEEP"
+   ],
+   "keywords": [
+    "R411",
+    "0Ω/DNP",
+    "DRV 信号隔离 DNP",
+    "motor"
+   ],
+   "category": "驱动",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r505",
+   "board": "M1",
+   "question": "板上的 R505（120Ω）是什么？它起什么作用？",
+   "answer": "120Ω 终端电阻：120Ω 电阻：经 J502 跳线可选接入 RS-485 总线末端，匹配差分线特征阻抗，减少反射，连接 RS485_A、TERM_120。 位置在 (95.5, 83.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R505"
+   ],
+   "nets": [
+    "/P5_Comm/RS485_A",
+    "/P5_Comm/TERM_120"
+   ],
+   "keywords": [
+    "R505",
+    "120Ω",
+    "120Ω 终端电阻",
+    "comm"
+   ],
+   "category": "通信",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r506",
+   "board": "M1",
+   "question": "板上的 R506（680Ω/DNP）是什么？它起什么作用？",
+   "answer": "485 偏置 DNP：680Ω 电阻（DNP）：A 线上拉到 3V3 的偏置电阻之一，和 R507 一起决定空闲态电平。M2 因采用真失效安全收发器而不再依赖它，连接 RS485_A、3V3。 位置在 (89.5, 83.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R506"
+   ],
+   "nets": [
+    "/P5_Comm/RS485_A",
+    "3V3"
+   ],
+   "keywords": [
+    "R506",
+    "680Ω/DNP",
+    "485 偏置 DNP",
+    "comm"
+   ],
+   "category": "通信",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-sw101",
+   "board": "M1",
+   "question": "板上的 SW101（RESET）是什么？它起什么作用？",
+   "answer": "复位按键：RESET 轻触开关：按下把 NRST 拉到 GND，松开后由 R102 上拉回 3V3 并配合 C107 实现上电复位，连接 NRST、GND。 位置在 (44.0, 32.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "SW101"
+   ],
+   "nets": [
+    "/P1_MCU/NRST",
+    "GND"
+   ],
+   "keywords": [
+    "SW101",
+    "RESET",
+    "复位按键",
+    "system"
+   ],
+   "category": "主控",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-u101",
+   "board": "M1",
+   "question": "板上的 U101（STM32F103C8T6）是什么？它起什么作用？",
+   "answer": "主控 MCU：STM32F103C8T6（LQFP-48）：整块板的大脑。它输出 X/Y/Z 三轴的 STEP/DIR/EN 脉冲，读取限位与故障信号，通过串口屏和 RS-485 与外界通信。42 个引脚接入网络，6 个引脚未用，连接 BOOT0、BOOT1、LED_STAT、NRST、OSC_IN、OSC_OUT 等 42 个网络。 位置在 (62.0, 38.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U101"
+   ],
+   "nets": [
+    "/P1_MCU/BOOT0",
+    "/P1_MCU/BOOT1",
+    "/P1_MCU/LED_STAT",
+    "/P1_MCU/NRST"
+   ],
+   "keywords": [
+    "U101",
+    "STM32F103C8T6",
+    "主控 MCU",
+    "mcu"
+   ],
+   "category": "主控",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-u201",
+   "board": "M1",
+   "question": "板上的 U201（XL1509-5.0）是什么？它起什么作用？",
+   "answer": "12V→5V 降压：XL1509-5.0 开关降压芯片：把保护后的 12V（VIN_PROT）降到 5V。它内部有开关管，需要外接续流二极管 D203 和功率电感 L201 才能工作。SOP-8 封装散热能力有限，2A 连续输出会严重发热，连接 BUCK_SW、5V、GND、VIN_PROT。 位置在 (29.0, 62.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U201"
+   ],
+   "nets": [
+    "/P2_Power/BUCK_SW",
+    "5V",
+    "GND",
+    "VIN_PROT"
+   ],
+   "keywords": [
+    "U201",
+    "XL1509-5.0",
+    "12V→5V 降压",
+    "power"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-u202",
+   "board": "M1",
+   "question": "板上的 U202（AMS1117-3.3）是什么？它起什么作用？",
+   "answer": "5V→3.3V 稳压：AMS1117-3.3 线性稳压器（SOT-223）：把 5V 降到 3.3V，给 STM32、逻辑上拉、RS-485 和串口屏逻辑供电。线性稳压靠“压差 × 电流”发热，所以旁边要放输入/输出电容，连接 3V3、5V、GND。 位置在 (16.0, 24.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U202"
+   ],
+   "nets": [
+    "3V3",
+    "5V",
+    "GND"
+   ],
+   "keywords": [
+    "U202",
+    "AMS1117-3.3",
+    "5V→3.3V 稳压",
+    "power"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-u401",
+   "board": "M1",
+   "question": "板上的 U401（DRV8425PWPR）是什么？它起什么作用？",
+   "answer": "电机驱动：DRV8425PWPR 双 H 桥电机驱动（HTSSOP-28 带底部散热焊盘）：把 MCU 的 STEP/DIR/EN 小信号放大成能驱动电机绕组的电流。AOUT1/2 驱动 A 相，BOUT1/2 驱动 B 相；VREF 设定限流，VCP/CPH/CPL 是电荷泵，连接 DRV_AOUT1、DRV_AOUT2、DRV_BOUT1、DRV_BOUT2、DRV_CPH、DRV_CPL 等 16 个网络。 位置在 (59.5, 75.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U401"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_AOUT1",
+    "/P4_DRV8425/DRV_AOUT2",
+    "/P4_DRV8425/DRV_BOUT1",
+    "/P4_DRV8425/DRV_BOUT2"
+   ],
+   "keywords": [
+    "U401",
+    "DRV8425PWPR",
+    "电机驱动",
+    "motor"
+   ],
+   "category": "驱动",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-u501",
+   "board": "M1",
+   "question": "板上的 U501（MAX3485ECSA+T）是什么？它起什么作用？",
+   "answer": "RS-485 收发器：MAX3485ECSA+T RS-485 收发器：把 MCU 的 3.3V 串口 TX/RX 转成差分 A/B 信号，适合远距离抗干扰通信。RO 接 RX，DI 接 TX，DE/RE 控制收发方向；总线上还有 SM712 保护，连接 RS485_A、RS485_B、3V3、GND、RS485_DE、RS485_RX 等 7 个网络。 位置在 (92.0, 70.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U501"
+   ],
+   "nets": [
+    "/P5_Comm/RS485_A",
+    "/P5_Comm/RS485_B",
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "U501",
+    "MAX3485ECSA+T",
+    "RS-485 收发器",
+    "comm"
+   ],
+   "category": "通信",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-y101",
+   "board": "M1",
+   "question": "板上的 Y101（8MHz CL=12pF）是什么？它起什么作用？",
+   "answer": "8MHz 晶振：8MHz 无源晶振（标称 CL=12pF）：给 STM32 提供高精度主时钟 HSE。配两个 18pF 负载电容 C108/C109，走线越短越好，下面要完整地平面，连接 OSC_IN、OSC_OUT。 位置在 (63.5, 26.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "Y101"
+   ],
+   "nets": [
+    "/P1_MCU/OSC_IN",
+    "/P1_MCU/OSC_OUT"
+   ],
+   "keywords": [
+    "Y101",
+    "8MHz CL=12pF",
+    "8MHz 晶振",
+    "clock"
+   ],
+   "category": "主控",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c101",
+   "board": "M1",
+   "question": "板上的 C101（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 3V3、GND。 位置在 (52.5, 41.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C101"
+   ],
+   "nets": [
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "C101",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c102",
+   "board": "M1",
+   "question": "板上的 C102（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 3V3、GND。 位置在 (65.0, 47.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C102"
+   ],
+   "nets": [
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "C102",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c103",
+   "board": "M1",
+   "question": "板上的 C103（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 3V3、GND。 位置在 (71.5, 34.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C103"
+   ],
+   "nets": [
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "C103",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c105",
+   "board": "M1",
+   "question": "板上的 C105（1uF/25V）是什么？它起什么作用？",
+   "answer": "电容：1uF/25V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 GND、VDDA。 位置在 (50.5, 28.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C105"
+   ],
+   "nets": [
+    "GND",
+    "VDDA"
+   ],
+   "keywords": [
+    "C105",
+    "1uF/25V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c107",
+   "board": "M1",
+   "question": "板上的 C107（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 NRST、GND。 位置在 (73.5, 28.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C107"
+   ],
+   "nets": [
+    "/P1_MCU/NRST",
+    "GND"
+   ],
+   "keywords": [
+    "C107",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c201",
+   "board": "M1",
+   "question": "板上的 C201（220uF/50V）是什么？它起什么作用？",
+   "answer": "电容：220uF/50V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 GND、VIN_PROT。 位置在 (10.5, 62.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C201"
+   ],
+   "nets": [
+    "GND",
+    "VIN_PROT"
+   ],
+   "keywords": [
+    "C201",
+    "220uF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c202",
+   "board": "M1",
+   "question": "板上的 C202（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 GND、VIN_PROT。 位置在 (21.5, 66.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C202"
+   ],
+   "nets": [
+    "GND",
+    "VIN_PROT"
+   ],
+   "keywords": [
+    "C202",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c203",
+   "board": "M1",
+   "question": "板上的 C203（10uF/50V）是什么？它起什么作用？",
+   "answer": "电容：10uF/50V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 GND、VIN_PROT。 位置在 (21.5, 62.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C203"
+   ],
+   "nets": [
+    "GND",
+    "VIN_PROT"
+   ],
+   "keywords": [
+    "C203",
+    "10uF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c204",
+   "board": "M1",
+   "question": "板上的 C204（220uF/35V）是什么？它起什么作用？",
+   "answer": "电容：220uF/35V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 5V、GND。 位置在 (30.5, 44.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C204"
+   ],
+   "nets": [
+    "5V",
+    "GND"
+   ],
+   "keywords": [
+    "C204",
+    "220uF/35V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c206",
+   "board": "M1",
+   "question": "板上的 C206（22uF/16V）是什么？它起什么作用？",
+   "answer": "电容：22uF/16V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 5V、GND。 位置在 (25.5, 35.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C206"
+   ],
+   "nets": [
+    "5V",
+    "GND"
+   ],
+   "keywords": [
+    "C206",
+    "22uF/16V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c207",
+   "board": "M1",
+   "question": "板上的 C207（22uF/16V）是什么？它起什么作用？",
+   "answer": "电容：22uF/16V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 5V、GND。 位置在 (16.0, 32.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C207"
+   ],
+   "nets": [
+    "5V",
+    "GND"
+   ],
+   "keywords": [
+    "C207",
+    "22uF/16V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c208",
+   "board": "M1",
+   "question": "板上的 C208（22uF/16V）是什么？它起什么作用？",
+   "answer": "电容：22uF/16V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 3V3、GND。 位置在 (24.5, 24.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C208"
+   ],
+   "nets": [
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "C208",
+    "22uF/16V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c209",
+   "board": "M1",
+   "question": "板上的 C209（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 3V3、GND。 位置在 (24.5, 28.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C209"
+   ],
+   "nets": [
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "C209",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c210",
+   "board": "M1",
+   "question": "板上的 C210（10uF/50V）是什么？它起什么作用？",
+   "answer": "电容：10uF/50V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 GND、VM。 位置在 (36.5, 69.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C210"
+   ],
+   "nets": [
+    "GND",
+    "VM"
+   ],
+   "keywords": [
+    "C210",
+    "10uF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c302",
+   "board": "M1",
+   "question": "板上的 C302（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 GND、X_LIMIT。 位置在 (58.0, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C302"
+   ],
+   "nets": [
+    "GND",
+    "X_LIMIT"
+   ],
+   "keywords": [
+    "C302",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c303",
+   "board": "M1",
+   "question": "板上的 C303（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 GND、Y_LIMIT。 位置在 (68.0, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C303"
+   ],
+   "nets": [
+    "GND",
+    "Y_LIMIT"
+   ],
+   "keywords": [
+    "C303",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c304",
+   "board": "M1",
+   "question": "板上的 C304（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 GND、Z_LIMIT。 位置在 (78.0, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C304"
+   ],
+   "nets": [
+    "GND",
+    "Z_LIMIT"
+   ],
+   "keywords": [
+    "C304",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c305",
+   "board": "M1",
+   "question": "板上的 C305（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 GND、X_FAULT。 位置在 (88.0, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C305"
+   ],
+   "nets": [
+    "GND",
+    "X_FAULT"
+   ],
+   "keywords": [
+    "C305",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c306",
+   "board": "M1",
+   "question": "板上的 C306（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 GND、Y_FAULT。 位置在 (96.0, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C306"
+   ],
+   "nets": [
+    "GND",
+    "Y_FAULT"
+   ],
+   "keywords": [
+    "C306",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c307",
+   "board": "M1",
+   "question": "板上的 C307（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 GND、Z_FAULT。 位置在 (104.0, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C307"
+   ],
+   "nets": [
+    "GND",
+    "Z_FAULT"
+   ],
+   "keywords": [
+    "C307",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c404",
+   "board": "M1",
+   "question": "板上的 C404（220uF/35V）是什么？它起什么作用？",
+   "answer": "电容：220uF/35V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 GND、VM。 位置在 (44.0, 75.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C404"
+   ],
+   "nets": [
+    "GND",
+    "VM"
+   ],
+   "keywords": [
+    "C404",
+    "220uF/35V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c405",
+   "board": "M1",
+   "question": "板上的 C405（10uF/50V）是什么？它起什么作用？",
+   "answer": "电容：10uF/50V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 GND、VM。 位置在 (51.0, 75.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C405"
+   ],
+   "nets": [
+    "GND",
+    "VM"
+   ],
+   "keywords": [
+    "C405",
+    "10uF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c406",
+   "board": "M1",
+   "question": "板上的 C406（470nF/16V）是什么？它起什么作用？",
+   "answer": "电容：470nF/16V 薄膜/陶瓷电容：用于电荷泵、补偿或特定滤波节点，需紧贴对应芯片引脚，连接 DRV_DVDD、GND。 位置在 (66.5, 69.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C406"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_DVDD",
+    "GND"
+   ],
+   "keywords": [
+    "C406",
+    "470nF/16V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c407",
+   "board": "M1",
+   "question": "板上的 C407（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 DRV_VREF、GND。 位置在 (74.5, 76.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C407"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_VREF",
+    "GND"
+   ],
+   "keywords": [
+    "C407",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c408",
+   "board": "M1",
+   "question": "板上的 C408（22nF）是什么？它起什么作用？",
+   "answer": "电容：22nF 薄膜/陶瓷电容：用于电荷泵、补偿或特定滤波节点，需紧贴对应芯片引脚，连接 DRV_CPH、DRV_CPL。 位置在 (54.5, 69.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C408"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_CPH",
+    "/P4_DRV8425/DRV_CPL"
+   ],
+   "keywords": [
+    "C408",
+    "22nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c501",
+   "board": "M1",
+   "question": "板上的 C501（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 3V3、GND。 位置在 (111.0, 47.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C501"
+   ],
+   "nets": [
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "C501",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-c502",
+   "board": "M1",
+   "question": "板上的 C502（100nF）是什么？它起什么作用？",
+   "answer": "电容：100nF 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 3V3、GND。 位置在 (92.0, 63.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C502"
+   ],
+   "nets": [
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "C502",
+    "100nF",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-led101",
+   "board": "M1",
+   "question": "板上的 LED101（RED）是什么？它起什么作用？",
+   "answer": "状态指示灯：红色 LED：接在 MCU 的 LED_STAT 网络（配 R105 1k 上拉到 3V3），可由程序控制闪烁状态，连接 LED_STAT、LED_STAT_A。 位置在 (75.5, 24.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "LED101"
+   ],
+   "nets": [
+    "/P1_MCU/LED_STAT",
+    "/P1_MCU/LED_STAT_A"
+   ],
+   "keywords": [
+    "LED101",
+    "RED",
+    "状态指示灯",
+    "led"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r201",
+   "board": "M1",
+   "question": "板上的 R201（1kΩ）是什么？它起什么作用？",
+   "answer": "电源指示灯限流：1kΩ 电阻：从 3V3 经 $2N2 限流到 LED201，点亮 3.3V 电源指示灯，连接 $2N2、3V3。 位置在 (8.0, 24.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R201"
+   ],
+   "nets": [
+    "/P2_Power/$2N2",
+    "3V3"
+   ],
+   "keywords": [
+    "R201",
+    "1kΩ",
+    "电源指示灯限流",
+    "led"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r304",
+   "board": "M1",
+   "question": "板上的 R304（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 X_STEP_IO、GND。 位置在 (14.8, 17.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R304"
+   ],
+   "nets": [
+    "/P3_AxisIO/X_STEP_IO",
+    "GND"
+   ],
+   "keywords": [
+    "R304",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r305",
+   "board": "M1",
+   "question": "板上的 R305（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 X_DIR_IO、GND。 位置在 (18.0, 17.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R305"
+   ],
+   "nets": [
+    "/P3_AxisIO/X_DIR_IO",
+    "GND"
+   ],
+   "keywords": [
+    "R305",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r306",
+   "board": "M1",
+   "question": "板上的 R306（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 X_EN_IO、GND。 位置在 (21.2, 17.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R306"
+   ],
+   "nets": [
+    "/P3_AxisIO/X_EN_IO",
+    "GND"
+   ],
+   "keywords": [
+    "R306",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r310",
+   "board": "M1",
+   "question": "板上的 R310（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 Y_STEP_IO、GND。 位置在 (27.8, 17.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R310"
+   ],
+   "nets": [
+    "/P3_AxisIO/Y_STEP_IO",
+    "GND"
+   ],
+   "keywords": [
+    "R310",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r311",
+   "board": "M1",
+   "question": "板上的 R311（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 Y_DIR_IO、GND。 位置在 (31.0, 17.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R311"
+   ],
+   "nets": [
+    "/P3_AxisIO/Y_DIR_IO",
+    "GND"
+   ],
+   "keywords": [
+    "R311",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r312",
+   "board": "M1",
+   "question": "板上的 R312（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 Y_EN_IO、GND。 位置在 (34.2, 17.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R312"
+   ],
+   "nets": [
+    "/P3_AxisIO/Y_EN_IO",
+    "GND"
+   ],
+   "keywords": [
+    "R312",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r316",
+   "board": "M1",
+   "question": "板上的 R316（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 Z_STEP_IO、GND。 位置在 (40.8, 17.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R316"
+   ],
+   "nets": [
+    "/P3_AxisIO/Z_STEP_IO",
+    "GND"
+   ],
+   "keywords": [
+    "R316",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r317",
+   "board": "M1",
+   "question": "板上的 R317（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 Z_DIR_IO、GND。 位置在 (44.0, 17.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R317"
+   ],
+   "nets": [
+    "/P3_AxisIO/Z_DIR_IO",
+    "GND"
+   ],
+   "keywords": [
+    "R317",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r318",
+   "board": "M1",
+   "question": "板上的 R318（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 Z_EN_IO、GND。 位置在 (47.2, 17.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R318"
+   ],
+   "nets": [
+    "/P3_AxisIO/Z_EN_IO",
+    "GND"
+   ],
+   "keywords": [
+    "R318",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r319",
+   "board": "M1",
+   "question": "板上的 R319（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 X_LIMIT_IO、3V3。 位置在 (56.5, 12.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R319"
+   ],
+   "nets": [
+    "/P3_AxisIO/X_LIMIT_IO",
+    "3V3"
+   ],
+   "keywords": [
+    "R319",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r321",
+   "board": "M1",
+   "question": "板上的 R321（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 Y_LIMIT_IO、3V3。 位置在 (66.5, 12.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R321"
+   ],
+   "nets": [
+    "/P3_AxisIO/Y_LIMIT_IO",
+    "3V3"
+   ],
+   "keywords": [
+    "R321",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r323",
+   "board": "M1",
+   "question": "板上的 R323（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 Z_LIMIT_IO、3V3。 位置在 (76.5, 12.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R323"
+   ],
+   "nets": [
+    "/P3_AxisIO/Z_LIMIT_IO",
+    "3V3"
+   ],
+   "keywords": [
+    "R323",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r325",
+   "board": "M1",
+   "question": "板上的 R325（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 X_FAULT_IO、3V3。 位置在 (86.5, 12.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R325"
+   ],
+   "nets": [
+    "/P3_AxisIO/X_FAULT_IO",
+    "3V3"
+   ],
+   "keywords": [
+    "R325",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r327",
+   "board": "M1",
+   "question": "板上的 R327（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 Y_FAULT_IO、3V3。 位置在 (94.5, 12.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R327"
+   ],
+   "nets": [
+    "/P3_AxisIO/Y_FAULT_IO",
+    "3V3"
+   ],
+   "keywords": [
+    "R327",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r329",
+   "board": "M1",
+   "question": "板上的 R329（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 Z_FAULT_IO、3V3。 位置在 (102.5, 12.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R329"
+   ],
+   "nets": [
+    "/P3_AxisIO/Z_FAULT_IO",
+    "3V3"
+   ],
+   "keywords": [
+    "R329",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r401",
+   "board": "M1",
+   "question": "板上的 R401（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 DRV_NFAULT_DRV、3V3。 位置在 (67.0, 62.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R401"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_NFAULT_DRV",
+    "3V3"
+   ],
+   "keywords": [
+    "R401",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r402",
+   "board": "M1",
+   "question": "板上的 R402（100Ω）是什么？它起什么作用？",
+   "answer": "电阻：100Ω 电阻：常用作数字信号串联阻尼/限流，减小振铃和保护引脚，连接 DRV_NFAULT_DRV、DRV_NFAULT。 位置在 (67.0, 59.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R402"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_NFAULT_DRV",
+    "DRV_NFAULT"
+   ],
+   "keywords": [
+    "R402",
+    "100Ω",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r403",
+   "board": "M1",
+   "question": "板上的 R403（24kΩ）是什么？它起什么作用？",
+   "answer": "电阻：24kΩ 高精度电阻：常用于分压设定参考电压（如 DRV8425 VREF），连接 DRV_DVDD、DRV_VREF。 位置在 (70.5, 73.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R403"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_DVDD",
+    "/P4_DRV8425/DRV_VREF"
+   ],
+   "keywords": [
+    "R403",
+    "24kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r404",
+   "board": "M1",
+   "question": "板上的 R404（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 DRV_VREF、GND。 位置在 (70.5, 76.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R404"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_VREF",
+    "GND"
+   ],
+   "keywords": [
+    "R404",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r406",
+   "board": "M1",
+   "question": "板上的 R406（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 DRV_STEP_DRV、GND。 位置在 (47.0, 59.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R406"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_STEP_DRV",
+    "GND"
+   ],
+   "keywords": [
+    "R406",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r408",
+   "board": "M1",
+   "question": "板上的 R408（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 DRV_DIR_DRV、GND。 位置在 (52.0, 59.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R408"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_DIR_DRV",
+    "GND"
+   ],
+   "keywords": [
+    "R408",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r410",
+   "board": "M1",
+   "question": "板上的 R410（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 DRV_EN_DRV、GND。 位置在 (57.0, 59.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R410"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_EN_DRV",
+    "GND"
+   ],
+   "keywords": [
+    "R410",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r412",
+   "board": "M1",
+   "question": "板上的 R412（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 DRV_NSLEEP_DRV、GND。 位置在 (62.0, 59.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R412"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_NSLEEP_DRV",
+    "GND"
+   ],
+   "keywords": [
+    "R412",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r501",
+   "board": "M1",
+   "question": "板上的 R501（100Ω）是什么？它起什么作用？",
+   "answer": "电阻：100Ω 电阻：常用作数字信号串联阻尼/限流，减小振铃和保护引脚，连接 SCREEN_TX_IO、SCREEN_TX。 位置在 (111.0, 40.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R501"
+   ],
+   "nets": [
+    "/P5_Comm/SCREEN_TX_IO",
+    "SCREEN_TX"
+   ],
+   "keywords": [
+    "R501",
+    "100Ω",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r502",
+   "board": "M1",
+   "question": "板上的 R502（100Ω）是什么？它起什么作用？",
+   "answer": "电阻：100Ω 电阻：常用作数字信号串联阻尼/限流，减小振铃和保护引脚，连接 SCREEN_RX_IO、SCREEN_RX。 位置在 (111.0, 43.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R502"
+   ],
+   "nets": [
+    "/P5_Comm/SCREEN_RX_IO",
+    "SCREEN_RX"
+   ],
+   "keywords": [
+    "R502",
+    "100Ω",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r503",
+   "board": "M1",
+   "question": "板上的 R503（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 GND、RS485_DE。 位置在 (84.0, 69.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R503"
+   ],
+   "nets": [
+    "GND",
+    "RS485_DE"
+   ],
+   "keywords": [
+    "R503",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-r504",
+   "board": "M1",
+   "question": "板上的 R504（10kΩ）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 3V3、RS485_TX。 位置在 (84.0, 72.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R504"
+   ],
+   "nets": [
+    "3V3",
+    "RS485_TX"
+   ],
+   "keywords": [
+    "R504",
+    "10kΩ",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-tp202",
+   "board": "M1",
+   "question": "板上的 TP202（TP_VIN_PROT）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_VIN_PROT）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 VIN_PROT。 位置在 (27.5, 81.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP202"
+   ],
+   "nets": [
+    "VIN_PROT"
+   ],
+   "keywords": [
+    "TP202",
+    "TP_VIN_PROT",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-tp401",
+   "board": "M1",
+   "question": "板上的 TP401（TP_nFAULT）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_nFAULT）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 DRV_NFAULT_DRV。 位置在 (76.5, 63.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP401"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_NFAULT_DRV"
+   ],
+   "keywords": [
+    "TP401",
+    "TP_nFAULT",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-tp402",
+   "board": "M1",
+   "question": "板上的 TP402（TP_STEP）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_STEP）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 DRV_STEP_DRV。 位置在 (76.5, 68.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP402"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_STEP_DRV"
+   ],
+   "keywords": [
+    "TP402",
+    "TP_STEP",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-tp403",
+   "board": "M1",
+   "question": "板上的 TP403（TP_EN）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_EN）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 DRV_EN_DRV。 位置在 (79.5, 74.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP403"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_EN_DRV"
+   ],
+   "keywords": [
+    "TP403",
+    "TP_EN",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-tp404",
+   "board": "M1",
+   "question": "板上的 TP404（TP_VREF）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_VREF）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 DRV_VREF。 位置在 (79.5, 79.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP404"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_VREF"
+   ],
+   "keywords": [
+    "TP404",
+    "TP_VREF",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-tp405",
+   "board": "M1",
+   "question": "板上的 TP405（TP_DVDD）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_DVDD）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 DRV_DVDD。 位置在 (79.5, 84.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP405"
+   ],
+   "nets": [
+    "/P4_DRV8425/DRV_DVDD"
+   ],
+   "keywords": [
+    "TP405",
+    "TP_DVDD",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m1-tp501",
+   "board": "M1",
+   "question": "板上的 TP501（TP_SCR_TX）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_SCR_TX）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 SCREEN_TX_IO。 位置在 (103.5, 42.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP501"
+   ],
+   "nets": [
+    "/P5_Comm/SCREEN_TX_IO"
+   ],
+   "keywords": [
+    "TP501",
+    "TP_SCR_TX",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-d202",
+   "board": "M2",
+   "question": "板上的 D202（SMBJ15A）是什么？它起什么作用？",
+   "answer": "逻辑电源 TVS：SMBJ15A TVS：Vrwm=15V、最大钳位约 24.4V，保护 12V 逻辑输入支路；后级器件耐压余量 ≥10V，修复了 M1 SMBJ26A 钳位 42.1V 的过压风险，连接 VIN_PROT、GND。 位置在 (20.2, 36.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D202"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_PROT",
+    "GND"
+   ],
+   "keywords": [
+    "D202",
+    "SMBJ15A",
+    "逻辑电源 TVS",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-d203",
+   "board": "M2",
+   "question": "板上的 D203（SS54 40V/5A）是什么？它起什么作用？",
+   "answer": "Buck 续流二极管：SS54 肖特基续流二极管：与 U201、L201 组成 12V→5V 开关回路，RevB 把电感和二极管靠近芯片布置以减小高 dv/dt 环路面积，连接 BUCK_SW、GND。 位置在 (41.2, 37.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D203"
+   ],
+   "nets": [
+    "/P2_Power_B/BUCK_SW",
+    "GND"
+   ],
+   "keywords": [
+    "D203",
+    "SS54 40V/5A",
+    "Buck 续流二极管",
+    "power"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-d204",
+   "board": "M2",
+   "question": "板上的 D204（BZT52C12 12V）是什么？它起什么作用？",
+   "answer": "PMOS 栅极稳压：BZT52C12 12V 稳压二极管：接在 PMOS 栅极与源极之间，限制 Vgs 防止 Q201 栅极过压损坏，连接 PMOS_GATE、VIN_PROT。 位置在 (13.6, 34.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D204"
+   ],
+   "nets": [
+    "/P2_Power_B/PMOS_GATE",
+    "/P2_Power_B/VIN_PROT"
+   ],
+   "keywords": [
+    "D204",
+    "BZT52C12 12V",
+    "PMOS 栅极稳压",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-d205",
+   "board": "M2",
+   "question": "板上的 D205（SMBJ15A）是什么？它起什么作用？",
+   "answer": "电机 VM TVS：SMBJ15A TVS：独立保护 VM 电机演示电源支路，与 D202 分开布置，对应 J203 逻辑输入 / J204 电机输入的双路架构，连接 GND、VM。 位置在 (29.5, 70.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D205"
+   ],
+   "nets": [
+    "GND",
+    "VM"
+   ],
+   "keywords": [
+    "D205",
+    "SMBJ15A",
+    "电机 VM TVS",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-d301",
+   "board": "M2",
+   "question": "板上的 D301（BAT54S）是什么？它起什么作用？",
+   "answer": "二极管/TVS：二极管/TVS（BAT54S）：用于整流、续流、防反接、钳位或防倒灌；注意其正向压降、耐压与钳位电压，连接 3V3、GND、X_LIMIT。 位置在 (72.5, 28.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D301"
+   ],
+   "nets": [
+    "3V3",
+    "GND",
+    "X_LIMIT"
+   ],
+   "keywords": [
+    "D301",
+    "BAT54S",
+    "二极管/TVS",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-d302",
+   "board": "M2",
+   "question": "板上的 D302（BAT54S）是什么？它起什么作用？",
+   "answer": "二极管/TVS：二极管/TVS（BAT54S）：用于整流、续流、防反接、钳位或防倒灌；注意其正向压降、耐压与钳位电压，连接 Y_LIMIT_FLT、3V3、GND。 位置在 (76.6, 28.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D302"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Y_LIMIT_FLT",
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "D302",
+    "BAT54S",
+    "二极管/TVS",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-d303",
+   "board": "M2",
+   "question": "板上的 D303（BAT54S）是什么？它起什么作用？",
+   "answer": "二极管/TVS：二极管/TVS（BAT54S）：用于整流、续流、防反接、钳位或防倒灌；注意其正向压降、耐压与钳位电压，连接 Z_LIMIT_FLT、3V3、GND。 位置在 (80.7, 28.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D303"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Z_LIMIT_FLT",
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "D303",
+    "BAT54S",
+    "二极管/TVS",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-d304",
+   "board": "M2",
+   "question": "板上的 D304（BAT54S）是什么？它起什么作用？",
+   "answer": "二极管/TVS：二极管/TVS（BAT54S）：用于整流、续流、防反接、钳位或防倒灌；注意其正向压降、耐压与钳位电压，连接 3V3、GND、X_FAULT。 位置在 (84.8, 28.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D304"
+   ],
+   "nets": [
+    "3V3",
+    "GND",
+    "X_FAULT"
+   ],
+   "keywords": [
+    "D304",
+    "BAT54S",
+    "二极管/TVS",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-d305",
+   "board": "M2",
+   "question": "板上的 D305（BAT54S）是什么？它起什么作用？",
+   "answer": "二极管/TVS：二极管/TVS（BAT54S）：用于整流、续流、防反接、钳位或防倒灌；注意其正向压降、耐压与钳位电压，连接 3V3、GND、Y_FAULT。 位置在 (88.9, 28.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D305"
+   ],
+   "nets": [
+    "3V3",
+    "GND",
+    "Y_FAULT"
+   ],
+   "keywords": [
+    "D305",
+    "BAT54S",
+    "二极管/TVS",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-d306",
+   "board": "M2",
+   "question": "板上的 D306（BAT54S）是什么？它起什么作用？",
+   "answer": "二极管/TVS：二极管/TVS（BAT54S）：用于整流、续流、防反接、钳位或防倒灌；注意其正向压降、耐压与钳位电压，连接 3V3、GND、Z_FAULT。 位置在 (93.0, 28.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D306"
+   ],
+   "nets": [
+    "3V3",
+    "GND",
+    "Z_FAULT"
+   ],
+   "keywords": [
+    "D306",
+    "BAT54S",
+    "二极管/TVS",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-d307",
+   "board": "M2",
+   "question": "板上的 D307（BAT54S）是什么？它起什么作用？",
+   "answer": "二极管/TVS：二极管/TVS（BAT54S）：用于整流、续流、防反接、钳位或防倒灌；注意其正向压降、耐压与钳位电压，连接 3V3、ESTOP_IN、GND。 位置在 (97.1, 28.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D307"
+   ],
+   "nets": [
+    "3V3",
+    "ESTOP_IN",
+    "GND"
+   ],
+   "keywords": [
+    "D307",
+    "BAT54S",
+    "二极管/TVS",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-d501",
+   "board": "M2",
+   "question": "板上的 D501（SM712）是什么？它起什么作用？",
+   "answer": "RS-485 TVS：SM712 RS-485 专用 TVS 阵列：放在 U501 与端子 J503 之间，吸收 A/B 线上的静电与浪涌，连接 RS485_A、RS485_B、GND。 位置在 (96.0, 60.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D501"
+   ],
+   "nets": [
+    "/P5_Comm_B/RS485_A",
+    "/P5_Comm_B/RS485_B",
+    "GND"
+   ],
+   "keywords": [
+    "D501",
+    "SM712",
+    "RS-485 TVS",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-d502",
+   "board": "M2",
+   "question": "板上的 D502（B5819W）是什么？它起什么作用？",
+   "answer": "屏幕电源防倒灌：B5819W 肖特基二极管：串在串口屏供电 SCR_PWR 支路，防止屏幕侧电压反灌回板内 5V/3.3V，连接 SCR_PWR、SCR_PWR_F。 位置在 (90.5, 45.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "D502"
+   ],
+   "nets": [
+    "/P5_Comm_B/SCR_PWR",
+    "/P5_Comm_B/SCR_PWR_F"
+   ],
+   "keywords": [
+    "D502",
+    "B5819W",
+    "屏幕电源防倒灌",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-f201",
+   "board": "M2",
+   "question": "板上的 F201（3.0A/30V PTC）是什么？它起什么作用？",
+   "answer": "12V 逻辑 PTC：3.0A/30V 1812 PTC 自恢复保险丝：串在 12V_LOGIC_IN（J203）J203→F201→VIN_F 支路，过流后自动限流，冷却后恢复，连接 VIN_12V、VIN_F。 位置在 (13.6, 29.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "F201"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_12V",
+    "/P2_Power_B/VIN_F"
+   ],
+   "keywords": [
+    "F201",
+    "3.0A/30V PTC",
+    "12V 逻辑 PTC",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-f202",
+   "board": "M2",
+   "question": "板上的 F202（3.0A/30V PTC）是什么？它起什么作用？",
+   "answer": "VM 电机 PTC：3.0A/30V 1812 PTC：保护独立 VM_EXT 电机演示输入支路 J204→F202→VM_EXT_RAW，连接 VM_EXT、VM_EXT_RAW。 位置在 (15.0, 64.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "F202"
+   ],
+   "nets": [
+    "/P2_Power_B/VM_EXT",
+    "/P2_Power_B/VM_EXT_RAW"
+   ],
+   "keywords": [
+    "F202",
+    "3.0A/30V PTC",
+    "VM 电机 PTC",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-f301",
+   "board": "M2",
+   "question": "板上的 F301（0.5A/30V PTC）是什么？它起什么作用？",
+   "answer": "限位电源 PTC：0.5A/30V 1206 PTC：给限位接口的 3V3_LIM 支路限流保护，防止外部限位线短路拖垮 3.3V 总线，连接 3V3_LIM、3V3。 位置在 (67.5, 18.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "F301"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/3V3_LIM",
+    "3V3"
+   ],
+   "keywords": [
+    "F301",
+    "0.5A/30V PTC",
+    "限位电源 PTC",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-f501",
+   "board": "M2",
+   "question": "板上的 F501（0.5A/30V PTC）是什么？它起什么作用？",
+   "answer": "屏幕电源 PTC：0.5A/30V 1206 PTC：保护串口屏供电支路 SCR_PWR_PRE→SCR_PWR_F，配合 D502 防倒灌，连接 SCR_PWR_F、SCR_PWR_PRE。 位置在 (83.0, 45.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "F501"
+   ],
+   "nets": [
+    "/P5_Comm_B/SCR_PWR_F",
+    "/P5_Comm_B/SCR_PWR_PRE"
+   ],
+   "keywords": [
+    "F501",
+    "0.5A/30V PTC",
+    "屏幕电源 PTC",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-fb101",
+   "board": "M2",
+   "question": "板上的 FB101（600R@100MHz）是什么？它起什么作用？",
+   "answer": "VDDA 磁珠：600Ω@100MHz 磁珠：把数字 3V3 与 MCU 的 VDDA 模拟电源隔开，抑制高频数字噪声进入 ADC/模拟域，配合去耦电容使用，连接 VDDA、3V3。 位置在 (49.8, 46.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "FB101"
+   ],
+   "nets": [
+    "/P1_MCU_B/VDDA",
+    "3V3"
+   ],
+   "keywords": [
+    "FB101",
+    "600R@100MHz",
+    "VDDA 磁珠",
+    "mcu"
+   ],
+   "category": "主控",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j101",
+   "board": "M2",
+   "question": "板上的 J101（BOOT0_SEL）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（BOOT0_SEL）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 BOOT0、3V3。 位置在 (100.8, 27.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J101"
+   ],
+   "nets": [
+    "/P1_MCU_B/BOOT0",
+    "3V3"
+   ],
+   "keywords": [
+    "J101",
+    "BOOT0_SEL",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j102",
+   "board": "M2",
+   "question": "板上的 J102（SWD_5P）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（SWD_5P）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 NRST、SWCLK、SWDIO、3V3、GND。 位置在 (105.0, 21.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J102"
+   ],
+   "nets": [
+    "/P1_MCU_B/NRST",
+    "/P1_MCU_B/SWCLK",
+    "/P1_MCU_B/SWDIO",
+    "3V3"
+   ],
+   "keywords": [
+    "J102",
+    "SWD_5P",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j201",
+   "board": "M2",
+   "question": "板上的 J201（DC005_BENCH_DNP）是什么？它起什么作用？",
+   "answer": "DC005 预留：DC-005 圆孔插座（标 DNP 预留）：RevB 实际默认用 J203/J204 端子供电，J201 只作为可选/调试焊盘，避免 M1 单插座混供所有电流的瓶颈，连接 VIN_12V、GND。 位置在 (9.0, 47.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J201"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_12V",
+    "GND"
+   ],
+   "keywords": [
+    "J201",
+    "DC005_BENCH_DNP",
+    "DC005 预留",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j202",
+   "board": "M2",
+   "question": "板上的 J202（VM_SEL(OPEN)）是什么？它起什么作用？",
+   "answer": "VM 选择跳线：3P 跳线（默认 OPEN）：可在 VIN_PROT、VM_EXT、VM 之间选择，实现“逻辑供电”和“电机演示供电”物理断离，方便安全调试，连接 VIN_PROT、VM_EXT、VM。 位置在 (19.5, 71.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J202"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_PROT",
+    "/P2_Power_B/VM_EXT",
+    "VM"
+   ],
+   "keywords": [
+    "J202",
+    "VM_SEL(OPEN)",
+    "VM 选择跳线",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j203",
+   "board": "M2",
+   "question": "板上的 J203（12V_LOGIC_IN）是什么？它起什么作用？",
+   "answer": "12V 逻辑电源输入：5.08mm 2P 锁紧端子：RevB 的逻辑电源入口，接 12V 后经 F201、Q201 防反接和 D202 TVS，再去 5V/3.3V 转换，连接 VIN_12V、GND。 位置在 (6.0, 30.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J203"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_12V",
+    "GND"
+   ],
+   "keywords": [
+    "J203",
+    "12V_LOGIC_IN",
+    "12V 逻辑电源输入",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j204",
+   "board": "M2",
+   "question": "板上的 J204（VM_EXT_IN）是什么？它起什么作用？",
+   "answer": "VM 电机电源输入：5.08mm 2P 锁紧端子：RevB 的独立电机演示电源入口，经 F202 PTC 和 D205 TVS，再经 J202 选择是否接入板内 VM，连接 VM_EXT_RAW、GND。 位置在 (6.0, 64.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J204"
+   ],
+   "nets": [
+    "/P2_Power_B/VM_EXT_RAW",
+    "GND"
+   ],
+   "keywords": [
+    "J204",
+    "VM_EXT_IN",
+    "VM 电机电源输入",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j301",
+   "board": "M2",
+   "question": "板上的 J301（X_AXIS_CMD）是什么？它起什么作用？",
+   "answer": "X 轴命令接口：JST-XH 5P 防呆座：VCC_AX、X_DIR、X_EN、X_STEP、GND，接 X 轴外部驱动器命令口。防呆比排针更不容易插反，连接 VCC_AX、X_DIR_IO、X_EN_IO、X_STEP_IO、GND。 位置在 (18.5, 4.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J301"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/VCC_AX",
+    "/P3_AxisIO_B/X_DIR_IO",
+    "/P3_AxisIO_B/X_EN_IO",
+    "/P3_AxisIO_B/X_STEP_IO"
+   ],
+   "keywords": [
+    "J301",
+    "X_AXIS_CMD",
+    "X 轴命令接口",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j302",
+   "board": "M2",
+   "question": "板上的 J302（Y_AXIS_CMD）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（Y_AXIS_CMD）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 VCC_AX、Y_DIR_IO、Y_EN_IO、Y_STEP_IO、GND。 位置在 (36.5, 4.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J302"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/VCC_AX",
+    "/P3_AxisIO_B/Y_DIR_IO",
+    "/P3_AxisIO_B/Y_EN_IO",
+    "/P3_AxisIO_B/Y_STEP_IO"
+   ],
+   "keywords": [
+    "J302",
+    "Y_AXIS_CMD",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j303",
+   "board": "M2",
+   "question": "板上的 J303（Z_AXIS_CMD）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（Z_AXIS_CMD）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 VCC_AX、Z_DIR_IO、Z_EN_IO、Z_STEP_IO、GND。 位置在 (54.5, 4.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J303"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/VCC_AX",
+    "/P3_AxisIO_B/Z_DIR_IO",
+    "/P3_AxisIO_B/Z_EN_IO",
+    "/P3_AxisIO_B/Z_STEP_IO"
+   ],
+   "keywords": [
+    "J303",
+    "Z_AXIS_CMD",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j304",
+   "board": "M2",
+   "question": "板上的 J304（X_LIMIT）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（X_LIMIT）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 3V3_LIM、X_LIMIT_IO、GND。 位置在 (69.0, 4.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J304"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/3V3_LIM",
+    "/P3_AxisIO_B/X_LIMIT_IO",
+    "GND"
+   ],
+   "keywords": [
+    "J304",
+    "X_LIMIT",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j305",
+   "board": "M2",
+   "question": "板上的 J305（Y_LIMIT）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（Y_LIMIT）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 3V3_LIM、Y_LIMIT_IO、GND。 位置在 (80.5, 4.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J305"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/3V3_LIM",
+    "/P3_AxisIO_B/Y_LIMIT_IO",
+    "GND"
+   ],
+   "keywords": [
+    "J305",
+    "Y_LIMIT",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j306",
+   "board": "M2",
+   "question": "板上的 J306（Z_LIMIT）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（Z_LIMIT）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 3V3_LIM、Z_LIMIT_IO、GND。 位置在 (92.0, 4.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J306"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/3V3_LIM",
+    "/P3_AxisIO_B/Z_LIMIT_IO",
+    "GND"
+   ],
+   "keywords": [
+    "J306",
+    "Z_LIMIT",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j307",
+   "board": "M2",
+   "question": "板上的 J307（X_FAULT）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（X_FAULT）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 X_FAULT_IO、GND。 位置在 (69.0, 12.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J307"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/X_FAULT_IO",
+    "GND"
+   ],
+   "keywords": [
+    "J307",
+    "X_FAULT",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j308",
+   "board": "M2",
+   "question": "板上的 J308（Y_FAULT）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（Y_FAULT）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 Y_FAULT_IO、GND。 位置在 (77.8, 12.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J308"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Y_FAULT_IO",
+    "GND"
+   ],
+   "keywords": [
+    "J308",
+    "Y_FAULT",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j309",
+   "board": "M2",
+   "question": "板上的 J309（Z_FAULT）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（Z_FAULT）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 Z_FAULT_IO、GND。 位置在 (86.6, 12.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J309"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Z_FAULT_IO",
+    "GND"
+   ],
+   "keywords": [
+    "J309",
+    "Z_FAULT",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j310",
+   "board": "M2",
+   "question": "板上的 J310（X_OE_ISO(OPEN)）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（X_OE_ISO(OPEN)）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 X_OE_N、GND。 位置在 (27.5, 16.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J310"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/X_OE_N",
+    "GND"
+   ],
+   "keywords": [
+    "J310",
+    "X_OE_ISO(OPEN)",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j311",
+   "board": "M2",
+   "question": "板上的 J311（Y_OE_ISO(OPEN)）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（Y_OE_ISO(OPEN)）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 Y_OE_N、GND。 位置在 (45.5, 16.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J311"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Y_OE_N",
+    "GND"
+   ],
+   "keywords": [
+    "J311",
+    "Y_OE_ISO(OPEN)",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j312",
+   "board": "M2",
+   "question": "板上的 J312（Z_OE_ISO(OPEN)）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（Z_OE_ISO(OPEN)）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 Z_OE_N、GND。 位置在 (62.5, 16.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J312"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Z_OE_N",
+    "GND"
+   ],
+   "keywords": [
+    "J312",
+    "Z_OE_ISO(OPEN)",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j313",
+   "board": "M2",
+   "question": "板上的 J313（VCC_AX_SEL(OPEN)）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（VCC_AX_SEL(OPEN)）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 VCC_AX、3V3、5V。 位置在 (8.2, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J313"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/VCC_AX",
+    "3V3",
+    "5V"
+   ],
+   "keywords": [
+    "J313",
+    "VCC_AX_SEL(OPEN)",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j314",
+   "board": "M2",
+   "question": "板上的 J314（ESTOP_BRAKE_FB）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（ESTOP_BRAKE_FB）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 ESTOP_IO、GND。 位置在 (95.4, 12.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J314"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/ESTOP_IO",
+    "GND"
+   ],
+   "keywords": [
+    "J314",
+    "ESTOP_BRAKE_FB",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j401",
+   "board": "M2",
+   "question": "板上的 J401（DEMO_MOTOR_A）是什么？它起什么作用？",
+   "answer": "演示电机 A 端子：3.81mm 2P 端子：DRV8425 演示通道 A 相输出 AOUT1/AOUT2，明确只用于小电流演示，连接 DRV_AOUT1、DRV_AOUT2。 位置在 (48.0, 75.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J401"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_AOUT1",
+    "/P4_DRV8425_B/DRV_AOUT2"
+   ],
+   "keywords": [
+    "J401",
+    "DEMO_MOTOR_A",
+    "演示电机 A 端子",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j402",
+   "board": "M2",
+   "question": "板上的 J402（DEMO_MOTOR_B）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（DEMO_MOTOR_B）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 DRV_BOUT1、DRV_BOUT2。 位置在 (60.5, 75.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J402"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_BOUT1",
+    "/P4_DRV8425_B/DRV_BOUT2"
+   ],
+   "keywords": [
+    "J402",
+    "DEMO_MOTOR_B",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j403",
+   "board": "M2",
+   "question": "板上的 J403（DRV_ISO_JMP(OPEN)）是什么？它起什么作用？",
+   "answer": "DRV 隔离跳线：2×4 排针（默认 OPEN）：可把 MCU 的 DRV_STEP/DIR/EN/NSLEEP 与 U401 完全物理断开，比 M1 的四颗 DNP 0Ω 更直观、可重连，连接 DRV_DIR_DRV、DRV_EN_DRV、DRV_NSLEEP_DRV、DRV_STEP_DRV、DRV_DIR、DRV_EN 等 8 个网络。 位置在 (74.2, 60.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J403"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_DIR_DRV",
+    "/P4_DRV8425_B/DRV_EN_DRV",
+    "/P4_DRV8425_B/DRV_NSLEEP_DRV",
+    "/P4_DRV8425_B/DRV_STEP_DRV"
+   ],
+   "keywords": [
+    "J403",
+    "DRV_ISO_JMP(OPEN)",
+    "DRV 隔离跳线",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j501",
+   "board": "M2",
+   "question": "板上的 J501（SCREEN_HMI）是什么？它起什么作用？",
+   "answer": "串口屏接口：JST-XH 4P 防呆座：SCREEN_RX_IO/TX_IO + SCR_PWR + GND，电源和信号都经电平转换、PTC、防倒灌保护，连接 SCREEN_RX_IO、SCREEN_TX_IO、SCR_PWR、GND。 位置在 (104.0, 38.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J501"
+   ],
+   "nets": [
+    "/P5_Comm_B/SCREEN_RX_IO",
+    "/P5_Comm_B/SCREEN_TX_IO",
+    "/P5_Comm_B/SCR_PWR",
+    "GND"
+   ],
+   "keywords": [
+    "J501",
+    "SCREEN_HMI",
+    "串口屏接口",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j502",
+   "board": "M2",
+   "question": "板上的 J502（TERM_SEL(OPEN)）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（TERM_SEL(OPEN)）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 RS485_B、TERM_120。 位置在 (96.0, 52.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J502"
+   ],
+   "nets": [
+    "/P5_Comm_B/RS485_B",
+    "/P5_Comm_B/TERM_120"
+   ],
+   "keywords": [
+    "J502",
+    "TERM_SEL(OPEN)",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j503",
+   "board": "M2",
+   "question": "板上的 J503（RS485_A_B_G）是什么？它起什么作用？",
+   "answer": "接插件：接插件/端子（RS485_A_B_G）：负责电源或信号的对外连接，靠板边布置便于插拔线束，连接 RS485_A、RS485_B、GND。 位置在 (103.2, 60.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J503"
+   ],
+   "nets": [
+    "/P5_Comm_B/RS485_A",
+    "/P5_Comm_B/RS485_B",
+    "GND"
+   ],
+   "keywords": [
+    "J503",
+    "RS485_A_B_G",
+    "接插件",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j504",
+   "board": "M2",
+   "question": "板上的 J504（SCR_PWR_SEL(OPEN)）是什么？它起什么作用？",
+   "answer": "屏幕电源选择：3P 跳线：为串口屏选择 3V3 或 5V 供电（SCR_PWR_PRE），上电前必须按屏幕规格插对，连接 SCR_PWR_PRE、3V3、5V。 位置在 (81.5, 34.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J504"
+   ],
+   "nets": [
+    "/P5_Comm_B/SCR_PWR_PRE",
+    "3V3",
+    "5V"
+   ],
+   "keywords": [
+    "J504",
+    "SCR_PWR_SEL(OPEN)",
+    "屏幕电源选择",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-j505",
+   "board": "M2",
+   "question": "板上的 J505（SCR_VIO_SEL(OPEN)）是什么？它起什么作用？",
+   "answer": "屏幕逻辑电平选择：3P 跳线：为 SN74LVC1T45 的 SCR_VIO 侧选择 3V3 或 5V，必须与屏幕实际电平一致，连接 SCR_VIO、3V3、5V。 位置在 (81.5, 40.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "J505"
+   ],
+   "nets": [
+    "/P5_Comm_B/SCR_VIO",
+    "3V3",
+    "5V"
+   ],
+   "keywords": [
+    "J505",
+    "SCR_VIO_SEL(OPEN)",
+    "屏幕逻辑电平选择",
+    "connector"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-l201",
+   "board": "M2",
+   "question": "板上的 L201（47uH 3.2A）是什么？它起什么作用？",
+   "answer": "功率电感：47µH、饱和电流 3.2A 的功率电感（Bourns SRR1280-470M 系列），焊盘修正为精确尺寸；2A 峰值下仍有约 29% 饱和裕量，修复了 M1 的 68µH 电感饱和与封装错配问题，连接 BUCK_SW、5V。 位置在 (31.0, 44.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "L201"
+   ],
+   "nets": [
+    "/P2_Power_B/BUCK_SW",
+    "5V"
+   ],
+   "keywords": [
+    "L201",
+    "47uH 3.2A",
+    "功率电感",
+    "power"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-q201",
+   "board": "M2",
+   "question": "板上的 Q201（AO4407A -30V）是什么？它起什么作用？",
+   "answer": "P-MOS 防反接：AO4407A（-30V P 沟道 MOSFET）：串在 12V 输入高端做防反接。正接时导通电阻很小、损耗约 0.033W，比 M1 的 SS54 二极管（约 0.59W）低约 18 倍。D204 12V 稳压管保护其栅源电压，连接 PMOS_GATE、VIN_F、VIN_PROT。 位置在 (19.6, 30.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "Q201"
+   ],
+   "nets": [
+    "/P2_Power_B/PMOS_GATE",
+    "/P2_Power_B/VIN_F",
+    "/P2_Power_B/VIN_PROT"
+   ],
+   "keywords": [
+    "Q201",
+    "AO4407A -30V",
+    "P-MOS 防反接",
+    "protection"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-u101",
+   "board": "M2",
+   "question": "板上的 U101（STM32F103C8T6）是什么？它起什么作用？",
+   "answer": "主控 MCU：STM32F103C8T6（LQFP-48）：RevB 的大脑，仍在板中央。轴控命令经缓冲器/电平转换输出，限位迁到 PA4/PA5，新增 PA3 作为 ESTOP_IN，避免 PB3/PB4 复位默认 JTAG 引脚的风险，连接 BOOT0、BOOT1、LED_STAT、NRST、OSC_IN、OSC_OUT_MCU 等 42 个网络。 位置在 (61.0, 40.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U101"
+   ],
+   "nets": [
+    "/P1_MCU_B/BOOT0",
+    "/P1_MCU_B/BOOT1",
+    "/P1_MCU_B/LED_STAT",
+    "/P1_MCU_B/NRST"
+   ],
+   "keywords": [
+    "U101",
+    "STM32F103C8T6",
+    "主控 MCU",
+    "mcu"
+   ],
+   "category": "主控",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-u201",
+   "board": "M2",
+   "question": "板上的 U201（XL1509-5.0）是什么？它起什么作用？",
+   "answer": "12V→5V 降压：XL1509-5.0 开关降压芯片：把 VIN_PROT 降到 5V。RevB 修正了电感和续流回路，并明确给出热预算：板载 5V 轨连续输出建议不超过 1.2A（45°C 环境），超了必须外供 5V，连接 5V_FB、BUCK_SW、VIN_PROT、GND。 位置在 (41.2, 31.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U201"
+   ],
+   "nets": [
+    "/P2_Power_B/5V_FB",
+    "/P2_Power_B/BUCK_SW",
+    "/P2_Power_B/VIN_PROT",
+    "GND"
+   ],
+   "keywords": [
+    "U201",
+    "XL1509-5.0",
+    "12V→5V 降压",
+    "power"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-u202",
+   "board": "M2",
+   "question": "板上的 U202（AMS1117-3.3）是什么？它起什么作用？",
+   "answer": "5V→3.3V 稳压：AMS1117-3.3 线性稳压器：把 5V 降到 3.3V。RevB 仍保留 SOT-223 封装，旁边紧贴输入/输出电容，并把功率区集中到板左下，连接 3V3、5V、GND。 位置在 (31.5, 60.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U202"
+   ],
+   "nets": [
+    "3V3",
+    "5V",
+    "GND"
+   ],
+   "keywords": [
+    "U202",
+    "AMS1117-3.3",
+    "5V→3.3V 稳压",
+    "power"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-u301",
+   "board": "M2",
+   "question": "板上的 U301（SN74AHCT125D）是什么？它起什么作用？",
+   "answer": "X 轴电平缓冲：SN74AHCT125D（四路三态缓冲器）：把 MCU 的 3.3V X_STEP/DRV/EN 信号缓冲成 5V 域、并增强驱动能力，隔离 MCU 引脚与外部驱动器。第 4 路未用（标 unconnected），连接 VCC_AX、X_DIR_DRV、X_EN_DRV、X_OE_N、X_STEP_DRV、GND 等 10 个网络。 位置在 (18.5, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U301"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/VCC_AX",
+    "/P3_AxisIO_B/X_DIR_DRV",
+    "/P3_AxisIO_B/X_EN_DRV",
+    "/P3_AxisIO_B/X_OE_N"
+   ],
+   "keywords": [
+    "U301",
+    "SN74AHCT125D",
+    "X 轴电平缓冲",
+    "io"
+   ],
+   "category": "主控",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-u302",
+   "board": "M2",
+   "question": "板上的 U302（SN74AHCT125D）是什么？它起什么作用？",
+   "answer": "Y 轴电平缓冲：SN74AHCT125D：Y 轴 STEP/DIR/EN 的 3.3V→5V 缓冲与隔离，配合 J311 可断开 OE 使输出高阻，连接 VCC_AX、Y_DIR_DRV、Y_EN_DRV、Y_OE_N、Y_STEP_DRV、GND 等 10 个网络。 位置在 (36.5, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U302"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/VCC_AX",
+    "/P3_AxisIO_B/Y_DIR_DRV",
+    "/P3_AxisIO_B/Y_EN_DRV",
+    "/P3_AxisIO_B/Y_OE_N"
+   ],
+   "keywords": [
+    "U302",
+    "SN74AHCT125D",
+    "Y 轴电平缓冲",
+    "io"
+   ],
+   "category": "主控",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-u303",
+   "board": "M2",
+   "question": "板上的 U303（SN74AHCT125D）是什么？它起什么作用？",
+   "answer": "Z 轴电平缓冲：SN74AHCT125D：Z 轴 STEP/DIR/EN 的缓冲与隔离，配合 J312；Z 轴外驱本身必须独立评估，不能拿板载演示驱动当 Z 驱动，连接 VCC_AX、Z_DIR_DRV、Z_EN_DRV、Z_OE_N、Z_STEP_DRV、GND 等 10 个网络。 位置在 (54.5, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U303"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/VCC_AX",
+    "/P3_AxisIO_B/Z_DIR_DRV",
+    "/P3_AxisIO_B/Z_EN_DRV",
+    "/P3_AxisIO_B/Z_OE_N"
+   ],
+   "keywords": [
+    "U303",
+    "SN74AHCT125D",
+    "Z 轴电平缓冲",
+    "io"
+   ],
+   "category": "主控",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-u401",
+   "board": "M2",
+   "question": "板上的 U401（DRV8425PWPR (DEMO)）是什么？它起什么作用？",
+   "answer": "电机驱动（演示）：DRV8425PWPR（DEMO）：RevB 修回标准 PowerPAD 5.3×3.0mm 并打 3×5 热过孔阵列、分段钢网，结温预算从 136°C 降到约 94°C（1.11A 演示）。它只通过 J403 跳线接入 MCU，是独立演示通道，不等同 Z 轴外驱，连接 DRV_AOUT1、DRV_AOUT2、DRV_BOUT1、DRV_BOUT2、DRV_CPH、DRV_CPL 等 16 个网络。 位置在 (55.0, 65.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U401"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_AOUT1",
+    "/P4_DRV8425_B/DRV_AOUT2",
+    "/P4_DRV8425_B/DRV_BOUT1",
+    "/P4_DRV8425_B/DRV_BOUT2"
+   ],
+   "keywords": [
+    "U401",
+    "DRV8425PWPR (DEMO)",
+    "电机驱动（演示）",
+    "motor"
+   ],
+   "category": "驱动",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-u501",
+   "board": "M2",
+   "question": "板上的 U501（THVD1410DR）是什么？它起什么作用？",
+   "answer": "RS-485 收发器：THVD1410DR：RevB 替换 MAX3485，是真正带失效安全（fail-safe）的 3.3V RS-485 收发器，总线空闲或开路时输出确定电平；配 10Ω 浪涌电阻和 SM712，连接 RS485_A_IC、RS485_B_IC、3V3、GND、RS485_DE、RS485_RX 等 7 个网络。 位置在 (82.5, 60.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U501"
+   ],
+   "nets": [
+    "/P5_Comm_B/RS485_A_IC",
+    "/P5_Comm_B/RS485_B_IC",
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "U501",
+    "THVD1410DR",
+    "RS-485 收发器",
+    "comm"
+   ],
+   "category": "通信",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-u502",
+   "board": "M2",
+   "question": "板上的 U502（SN74LVC1T45 (TX)）是什么？它起什么作用？",
+   "answer": "屏幕 TX 电平转换：SN74LVC1T45 单路双电源总线收发器（TX 方向）：在 3.3V MCU 与 SCR_VIO（3.3V 或 5V）串口屏之间做电平转换，Ioff 特性防止掉电倒灌，连接 SCREEN_TX_LV、SCR_VIO、3V3、GND、SCREEN_TX。 位置在 (91.5, 35.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U502"
+   ],
+   "nets": [
+    "/P5_Comm_B/SCREEN_TX_LV",
+    "/P5_Comm_B/SCR_VIO",
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "U502",
+    "SN74LVC1T45 (TX)",
+    "屏幕 TX 电平转换",
+    "comm"
+   ],
+   "category": "通信",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-u503",
+   "board": "M2",
+   "question": "板上的 U503（SN74LVC1T45 (RX)）是什么？它起什么作用？",
+   "answer": "屏幕 RX 电平转换：SN74LVC1T45（RX 方向）：把串口屏发回的 RX 信号安全转换到 3.3V 域，防止 5V 屏反灌 MCU，连接 SCREEN_RX_LV、SCR_VIO、3V3、GND、SCREEN_RX。 位置在 (91.5, 40.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "U503"
+   ],
+   "nets": [
+    "/P5_Comm_B/SCREEN_RX_LV",
+    "/P5_Comm_B/SCR_VIO",
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "U503",
+    "SN74LVC1T45 (RX)",
+    "屏幕 RX 电平转换",
+    "comm"
+   ],
+   "category": "通信",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-y101",
+   "board": "M2",
+   "question": "板上的 Y101（8MHz CL=12pF）是什么？它起什么作用？",
+   "answer": "8MHz 晶振：8MHz 晶振（4 焊盘 3225 封装，CL=12pF）：给 STM32 提供主时钟，两个外壳焊盘接地以改善屏蔽和稳定性，连接 OSC_IN、OSC_OUT、GND。 位置在 (49.8, 37.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "Y101"
+   ],
+   "nets": [
+    "/P1_MCU_B/OSC_IN",
+    "/P1_MCU_B/OSC_OUT",
+    "GND"
+   ],
+   "keywords": [
+    "Y101",
+    "8MHz CL=12pF",
+    "8MHz 晶振",
+    "clock"
+   ],
+   "category": "主控",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c101",
+   "board": "M2",
+   "question": "板上的 C101（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 3V3、GND。 位置在 (53.4, 50.6)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C101"
+   ],
+   "nets": [
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "C101",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c102",
+   "board": "M2",
+   "question": "板上的 C102（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 3V3、GND。 位置在 (74.8, 41.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C102"
+   ],
+   "nets": [
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "C102",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c103",
+   "board": "M2",
+   "question": "板上的 C103（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 3V3、GND。 位置在 (62.0, 27.6)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C103"
+   ],
+   "nets": [
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "C103",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c104",
+   "board": "M2",
+   "question": "板上的 C104（4.7uF/10V）是什么？它起什么作用？",
+   "answer": "电容：4.7uF/10V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 3V3、GND。 位置在 (65.5, 27.6)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C104"
+   ],
+   "nets": [
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "C104",
+    "4.7uF/10V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c105",
+   "board": "M2",
+   "question": "板上的 C105（1uF/25V）是什么？它起什么作用？",
+   "answer": "电容：1uF/25V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 VDDA、GND。 位置在 (49.8, 51.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C105"
+   ],
+   "nets": [
+    "/P1_MCU_B/VDDA",
+    "GND"
+   ],
+   "keywords": [
+    "C105",
+    "1uF/25V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c106",
+   "board": "M2",
+   "question": "板上的 C106（10nF/50V）是什么？它起什么作用？",
+   "answer": "电容：10nF/50V 薄膜/陶瓷电容：用于电荷泵、补偿或特定滤波节点，需紧贴对应芯片引脚，连接 VDDA、GND。 位置在 (49.8, 48.6)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C106"
+   ],
+   "nets": [
+    "/P1_MCU_B/VDDA",
+    "GND"
+   ],
+   "keywords": [
+    "C106",
+    "10nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c107",
+   "board": "M2",
+   "question": "板上的 C107（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 NRST、GND。 位置在 (58.5, 27.6)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C107"
+   ],
+   "nets": [
+    "/P1_MCU_B/NRST",
+    "GND"
+   ],
+   "keywords": [
+    "C107",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c108",
+   "board": "M2",
+   "question": "板上的 C108（18pF/50V C0G）是什么？它起什么作用？",
+   "answer": "电容：18pF/50V C0G 小电容：晶振负载电容或高频去耦，必须紧靠晶振/芯片引脚，走线短，连接 OSC_IN、GND。 位置在 (49.8, 33.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C108"
+   ],
+   "nets": [
+    "/P1_MCU_B/OSC_IN",
+    "GND"
+   ],
+   "keywords": [
+    "C108",
+    "18pF/50V C0G",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c109",
+   "board": "M2",
+   "question": "板上的 C109（18pF/50V C0G）是什么？它起什么作用？",
+   "answer": "电容：18pF/50V C0G 小电容：晶振负载电容或高频去耦，必须紧靠晶振/芯片引脚，走线短，连接 OSC_OUT、GND。 位置在 (49.8, 41.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C109"
+   ],
+   "nets": [
+    "/P1_MCU_B/OSC_OUT",
+    "GND"
+   ],
+   "keywords": [
+    "C109",
+    "18pF/50V C0G",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c201",
+   "board": "M2",
+   "question": "板上的 C201（220uF/50V）是什么？它起什么作用？",
+   "answer": "电容：220uF/50V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 VIN_PROT、GND。 位置在 (30.2, 31.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C201"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_PROT",
+    "GND"
+   ],
+   "keywords": [
+    "C201",
+    "220uF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c202",
+   "board": "M2",
+   "question": "板上的 C202（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 VIN_PROT、GND。 位置在 (20.2, 46.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C202"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_PROT",
+    "GND"
+   ],
+   "keywords": [
+    "C202",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c203",
+   "board": "M2",
+   "question": "板上的 C203（10uF/50V）是什么？它起什么作用？",
+   "answer": "电容：10uF/50V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 VIN_PROT、GND。 位置在 (20.2, 40.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C203"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_PROT",
+    "GND"
+   ],
+   "keywords": [
+    "C203",
+    "10uF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c204",
+   "board": "M2",
+   "question": "板上的 C204（220uF/35V）是什么？它起什么作用？",
+   "answer": "电容：220uF/35V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 5V、GND。 位置在 (42.8, 46.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C204"
+   ],
+   "nets": [
+    "5V",
+    "GND"
+   ],
+   "keywords": [
+    "C204",
+    "220uF/35V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c205",
+   "board": "M2",
+   "question": "板上的 C205（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 5V、GND。 位置在 (41.2, 53.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C205"
+   ],
+   "nets": [
+    "5V",
+    "GND"
+   ],
+   "keywords": [
+    "C205",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c206",
+   "board": "M2",
+   "question": "板上的 C206（22uF/16V）是什么？它起什么作用？",
+   "answer": "电容：22uF/16V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 5V、GND。 位置在 (36.5, 54.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C206"
+   ],
+   "nets": [
+    "5V",
+    "GND"
+   ],
+   "keywords": [
+    "C206",
+    "22uF/16V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c207",
+   "board": "M2",
+   "question": "板上的 C207（22uF/16V）是什么？它起什么作用？",
+   "answer": "电容：22uF/16V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 5V、GND。 位置在 (28.0, 54.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C207"
+   ],
+   "nets": [
+    "5V",
+    "GND"
+   ],
+   "keywords": [
+    "C207",
+    "22uF/16V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c208",
+   "board": "M2",
+   "question": "板上的 C208（22uF/16V）是什么？它起什么作用？",
+   "answer": "电容：22uF/16V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 C208_ESR、GND。 位置在 (24.5, 61.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C208"
+   ],
+   "nets": [
+    "/P2_Power_B/C208_ESR",
+    "GND"
+   ],
+   "keywords": [
+    "C208",
+    "22uF/16V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c209",
+   "board": "M2",
+   "question": "板上的 C209（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 3V3、GND。 位置在 (24.5, 64.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C209"
+   ],
+   "nets": [
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "C209",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c210",
+   "board": "M2",
+   "question": "板上的 C210（10uF/50V）是什么？它起什么作用？",
+   "answer": "电容：10uF/50V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 GND、VM。 位置在 (29.5, 75.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C210"
+   ],
+   "nets": [
+    "GND",
+    "VM"
+   ],
+   "keywords": [
+    "C210",
+    "10uF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c211",
+   "board": "M2",
+   "question": "板上的 C211（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 GND、VM。 位置在 (23.0, 75.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C211"
+   ],
+   "nets": [
+    "GND",
+    "VM"
+   ],
+   "keywords": [
+    "C211",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c212",
+   "board": "M2",
+   "question": "板上的 C212（10uF/50V）是什么？它起什么作用？",
+   "answer": "电容：10uF/50V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 VIN_PROT、GND。 位置在 (20.2, 43.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C212"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_PROT",
+    "GND"
+   ],
+   "keywords": [
+    "C212",
+    "10uF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c302",
+   "board": "M2",
+   "question": "板上的 C302（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 GND、X_LIMIT。 位置在 (72.5, 24.1)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C302"
+   ],
+   "nets": [
+    "GND",
+    "X_LIMIT"
+   ],
+   "keywords": [
+    "C302",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c303",
+   "board": "M2",
+   "question": "板上的 C303（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 Y_LIMIT_FLT、GND。 位置在 (76.6, 24.1)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C303"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Y_LIMIT_FLT",
+    "GND"
+   ],
+   "keywords": [
+    "C303",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c304",
+   "board": "M2",
+   "question": "板上的 C304（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 Z_LIMIT_FLT、GND。 位置在 (80.7, 24.1)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C304"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Z_LIMIT_FLT",
+    "GND"
+   ],
+   "keywords": [
+    "C304",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c305",
+   "board": "M2",
+   "question": "板上的 C305（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 GND、X_FAULT。 位置在 (84.8, 24.1)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C305"
+   ],
+   "nets": [
+    "GND",
+    "X_FAULT"
+   ],
+   "keywords": [
+    "C305",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c306",
+   "board": "M2",
+   "question": "板上的 C306（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 GND、Y_FAULT。 位置在 (88.9, 24.1)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C306"
+   ],
+   "nets": [
+    "GND",
+    "Y_FAULT"
+   ],
+   "keywords": [
+    "C306",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c307",
+   "board": "M2",
+   "question": "板上的 C307（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 GND、Z_FAULT。 位置在 (93.0, 24.1)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C307"
+   ],
+   "nets": [
+    "GND",
+    "Z_FAULT"
+   ],
+   "keywords": [
+    "C307",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c308",
+   "board": "M2",
+   "question": "板上的 C308（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 VCC_AX、GND。 位置在 (25.9, 10.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C308"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/VCC_AX",
+    "GND"
+   ],
+   "keywords": [
+    "C308",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c309",
+   "board": "M2",
+   "question": "板上的 C309（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 VCC_AX、GND。 位置在 (43.9, 10.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C309"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/VCC_AX",
+    "GND"
+   ],
+   "keywords": [
+    "C309",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c310",
+   "board": "M2",
+   "question": "板上的 C310（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 VCC_AX、GND。 位置在 (61.9, 10.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C310"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/VCC_AX",
+    "GND"
+   ],
+   "keywords": [
+    "C310",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c311",
+   "board": "M2",
+   "question": "板上的 C311（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 ESTOP_IN、GND。 位置在 (97.1, 24.1)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C311"
+   ],
+   "nets": [
+    "ESTOP_IN",
+    "GND"
+   ],
+   "keywords": [
+    "C311",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c402",
+   "board": "M2",
+   "question": "板上的 C402（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 GND、VM。 位置在 (48.0, 69.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C402"
+   ],
+   "nets": [
+    "GND",
+    "VM"
+   ],
+   "keywords": [
+    "C402",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c403",
+   "board": "M2",
+   "question": "板上的 C403（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 GND、VM。 位置在 (63.5, 69.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C403"
+   ],
+   "nets": [
+    "GND",
+    "VM"
+   ],
+   "keywords": [
+    "C403",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c404",
+   "board": "M2",
+   "question": "板上的 C404（220uF/35V）是什么？它起什么作用？",
+   "answer": "电容：220uF/35V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 GND、VM。 位置在 (41.8, 63.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C404"
+   ],
+   "nets": [
+    "GND",
+    "VM"
+   ],
+   "keywords": [
+    "C404",
+    "220uF/35V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c405",
+   "board": "M2",
+   "question": "板上的 C405（10uF/50V）是什么？它起什么作用？",
+   "answer": "电容：10uF/50V 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 GND、VM。 位置在 (40.5, 71.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C405"
+   ],
+   "nets": [
+    "GND",
+    "VM"
+   ],
+   "keywords": [
+    "C405",
+    "10uF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c406",
+   "board": "M2",
+   "question": "板上的 C406（1uF/16V X7R）是什么？它起什么作用？",
+   "answer": "电容：1uF/16V X7R 储能/滤波电容：在电源轨上存储电荷、平滑电压波动，通常放在电源入口或芯片电源引脚附近，连接 DRV_DVDD、GND。 位置在 (61.6, 53.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C406"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_DVDD",
+    "GND"
+   ],
+   "keywords": [
+    "C406",
+    "1uF/16V X7R",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c407",
+   "board": "M2",
+   "question": "板上的 C407（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 DRV_VREF、GND。 位置在 (57.6, 53.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C407"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_VREF",
+    "GND"
+   ],
+   "keywords": [
+    "C407",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c408",
+   "board": "M2",
+   "question": "板上的 C408（22nF/50V）是什么？它起什么作用？",
+   "answer": "电容：22nF/50V 薄膜/陶瓷电容：用于电荷泵、补偿或特定滤波节点，需紧贴对应芯片引脚，连接 DRV_CPH、DRV_CPL。 位置在 (47.2, 53.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C408"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_CPH",
+    "/P4_DRV8425_B/DRV_CPL"
+   ],
+   "keywords": [
+    "C408",
+    "22nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c501",
+   "board": "M2",
+   "question": "板上的 C501（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 SCR_PWR、GND。 位置在 (97.5, 45.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C501"
+   ],
+   "nets": [
+    "/P5_Comm_B/SCR_PWR",
+    "GND"
+   ],
+   "keywords": [
+    "C501",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c502",
+   "board": "M2",
+   "question": "板上的 C502（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 3V3、GND。 位置在 (82.5, 55.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C502"
+   ],
+   "nets": [
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "C502",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c503",
+   "board": "M2",
+   "question": "板上的 C503（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 SCR_VIO、GND。 位置在 (87.0, 37.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C503"
+   ],
+   "nets": [
+    "/P5_Comm_B/SCR_VIO",
+    "GND"
+   ],
+   "keywords": [
+    "C503",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-c504",
+   "board": "M2",
+   "question": "板上的 C504（100nF/50V）是什么？它起什么作用？",
+   "answer": "电容：100nF/50V 陶瓷电容：靠近芯片电源引脚放置的本地去耦电容，为高频开关电流提供低阻抗回路，连接 3V3、GND。 位置在 (87.0, 42.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "C504"
+   ],
+   "nets": [
+    "3V3",
+    "GND"
+   ],
+   "keywords": [
+    "C504",
+    "100nF/50V",
+    "电容",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-led101",
+   "board": "M2",
+   "question": "板上的 LED101（RED_STAT）是什么？它起什么作用？",
+   "answer": "指示灯：LED 指示灯（RED_STAT）：上电或状态指示，配限流电阻使用，连接 LED_STAT、LED_STAT_A。 位置在 (48.0, 27.6)mm，位于顶面 F.Cu。",
+   "refs": [
+    "LED101"
+   ],
+   "nets": [
+    "/P1_MCU_B/LED_STAT",
+    "/P1_MCU_B/LED_STAT_A"
+   ],
+   "keywords": [
+    "LED101",
+    "RED_STAT",
+    "指示灯",
+    "led"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-led202",
+   "board": "M2",
+   "question": "板上的 LED202（GRN_5V）是什么？它起什么作用？",
+   "answer": "5V 指示灯：绿色 LED：5V 降压输出正常后点亮，比 M1 只指示 3.3V 更易于排查，连接 LED_5V_A、GND。 位置在 (35.2, 73.7)mm，位于顶面 F.Cu。",
+   "refs": [
+    "LED202"
+   ],
+   "nets": [
+    "/P2_Power_B/LED_5V_A",
+    "GND"
+   ],
+   "keywords": [
+    "LED202",
+    "GRN_5V",
+    "5V 指示灯",
+    "led"
+   ],
+   "category": "电源",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r203",
+   "board": "M2",
+   "question": "板上的 R203（0.47R ESR）是什么？它起什么作用？",
+   "answer": "电阻：0.47R ESR 电阻：限流、分压、上拉/下拉或阻尼，按电路位置决定具体作用，连接 C208_ESR、3V3。 位置在 (24.5, 58.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R203"
+   ],
+   "nets": [
+    "/P2_Power_B/C208_ESR",
+    "3V3"
+   ],
+   "keywords": [
+    "R203",
+    "0.47R ESR",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r304",
+   "board": "M2",
+   "question": "板上的 R304（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 GND、X_STEP。 位置在 (14.7, 24.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R304"
+   ],
+   "nets": [
+    "GND",
+    "X_STEP"
+   ],
+   "keywords": [
+    "R304",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r310",
+   "board": "M2",
+   "question": "板上的 R310（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 GND、Y_STEP。 位置在 (32.7, 24.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R310"
+   ],
+   "nets": [
+    "GND",
+    "Y_STEP"
+   ],
+   "keywords": [
+    "R310",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r316",
+   "board": "M2",
+   "question": "板上的 R316（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 GND、Z_STEP。 位置在 (50.7, 24.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R316"
+   ],
+   "nets": [
+    "GND",
+    "Z_STEP"
+   ],
+   "keywords": [
+    "R316",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r319",
+   "board": "M2",
+   "question": "板上的 R319（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 X_LIMIT_IO、3V3。 位置在 (72.5, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R319"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/X_LIMIT_IO",
+    "3V3"
+   ],
+   "keywords": [
+    "R319",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r321",
+   "board": "M2",
+   "question": "板上的 R321（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 Y_LIMIT_IO、3V3。 位置在 (76.6, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R321"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Y_LIMIT_IO",
+    "3V3"
+   ],
+   "keywords": [
+    "R321",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r323",
+   "board": "M2",
+   "question": "板上的 R323（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 Z_LIMIT_IO、3V3。 位置在 (80.7, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R323"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Z_LIMIT_IO",
+    "3V3"
+   ],
+   "keywords": [
+    "R323",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r325",
+   "board": "M2",
+   "question": "板上的 R325（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 X_FAULT_IO、3V3。 位置在 (84.8, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R325"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/X_FAULT_IO",
+    "3V3"
+   ],
+   "keywords": [
+    "R325",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r327",
+   "board": "M2",
+   "question": "板上的 R327（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 Y_FAULT_IO、3V3。 位置在 (88.9, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R327"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Y_FAULT_IO",
+    "3V3"
+   ],
+   "keywords": [
+    "R327",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r329",
+   "board": "M2",
+   "question": "板上的 R329（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 Z_FAULT_IO、3V3。 位置在 (93.0, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R329"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Z_FAULT_IO",
+    "3V3"
+   ],
+   "keywords": [
+    "R329",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r331",
+   "board": "M2",
+   "question": "板上的 R331（0R (PA4 POP)）是什么？它起什么作用？",
+   "answer": "电阻：0Ω 跳线电阻：作为受控连接/隔离点，方便调试和改动配置，连接 Y_LIMIT_FLT、Y_LIMIT_PA4。 位置在 (65.2, 22.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R331"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Y_LIMIT_FLT",
+    "Y_LIMIT_PA4"
+   ],
+   "keywords": [
+    "R331",
+    "0R (PA4 POP)",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r332",
+   "board": "M2",
+   "question": "板上的 R332（0R (PA5 POP)）是什么？它起什么作用？",
+   "answer": "电阻：0Ω 跳线电阻：作为受控连接/隔离点，方便调试和改动配置，连接 Z_LIMIT_FLT、Z_LIMIT_PA5。 位置在 (65.2, 24.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R332"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Z_LIMIT_FLT",
+    "Z_LIMIT_PA5"
+   ],
+   "keywords": [
+    "R332",
+    "0R (PA5 POP)",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r333",
+   "board": "M2",
+   "question": "板上的 R333（0R (PB3 DNP)）是什么？它起什么作用？",
+   "answer": "电阻：标 DNP 的预留电阻（0R (PB3 DNP)）：默认不贴，用于可选配置/隔离，具体作用见所在电路，连接 Y_LIMIT_FLT、Y_LIMIT_PB3。 位置在 (68.8, 22.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R333"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Y_LIMIT_FLT",
+    "Y_LIMIT_PB3"
+   ],
+   "keywords": [
+    "R333",
+    "0R (PB3 DNP)",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r334",
+   "board": "M2",
+   "question": "板上的 R334（0R (PB4 DNP)）是什么？它起什么作用？",
+   "answer": "电阻：标 DNP 的预留电阻（0R (PB4 DNP)）：默认不贴，用于可选配置/隔离，具体作用见所在电路，连接 Z_LIMIT_FLT、Z_LIMIT_PB4。 位置在 (68.8, 24.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R334"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Z_LIMIT_FLT",
+    "Z_LIMIT_PB4"
+   ],
+   "keywords": [
+    "R334",
+    "0R (PB4 DNP)",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r335",
+   "board": "M2",
+   "question": "板上的 R335（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 VCC_AX、X_OE_N。 位置在 (25.9, 24.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R335"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/VCC_AX",
+    "/P3_AxisIO_B/X_OE_N"
+   ],
+   "keywords": [
+    "R335",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r336",
+   "board": "M2",
+   "question": "板上的 R336（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 VCC_AX、Y_OE_N。 位置在 (43.9, 24.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R336"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/VCC_AX",
+    "/P3_AxisIO_B/Y_OE_N"
+   ],
+   "keywords": [
+    "R336",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r337",
+   "board": "M2",
+   "question": "板上的 R337（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 VCC_AX、Z_OE_N。 位置在 (61.9, 24.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R337"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/VCC_AX",
+    "/P3_AxisIO_B/Z_OE_N"
+   ],
+   "keywords": [
+    "R337",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r338",
+   "board": "M2",
+   "question": "板上的 R338（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 ESTOP_IO、3V3。 位置在 (97.1, 17.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R338"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/ESTOP_IO",
+    "3V3"
+   ],
+   "keywords": [
+    "R338",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r401",
+   "board": "M2",
+   "question": "板上的 R401（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 DRV_NFAULT_DRV、3V3。 位置在 (65.6, 53.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R401"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_NFAULT_DRV",
+    "3V3"
+   ],
+   "keywords": [
+    "R401",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r402",
+   "board": "M2",
+   "question": "板上的 R402（100R）是什么？它起什么作用？",
+   "answer": "电阻：0Ω 跳线电阻：作为受控连接/隔离点，方便调试和改动配置，连接 DRV_NFAULT_DRV、DRV_NFAULT。 位置在 (65.6, 50.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R402"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_NFAULT_DRV",
+    "DRV_NFAULT"
+   ],
+   "keywords": [
+    "R402",
+    "100R",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r403",
+   "board": "M2",
+   "question": "板上的 R403（24k 1%）是什么？它起什么作用？",
+   "answer": "电阻：24kΩ 高精度电阻：常用于分压设定参考电压（如 DRV8425 VREF），连接 DRV_DVDD、DRV_VREF。 位置在 (54.4, 53.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R403"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_DVDD",
+    "/P4_DRV8425_B/DRV_VREF"
+   ],
+   "keywords": [
+    "R403",
+    "24k 1%",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r404",
+   "board": "M2",
+   "question": "板上的 R404（10k 1%）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 DRV_VREF、GND。 位置在 (51.2, 53.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R404"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_VREF",
+    "GND"
+   ],
+   "keywords": [
+    "R404",
+    "10k 1%",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r405",
+   "board": "M2",
+   "question": "板上的 R405（0R (DNP)）是什么？它起什么作用？",
+   "answer": "电阻：标 DNP 的预留电阻（0R (DNP)）：默认不贴，用于可选配置/隔离，具体作用见所在电路，连接 DRV_STEP_DRV、DRV_STEP。 位置在 (68.2, 57.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R405"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_STEP_DRV",
+    "DRV_STEP"
+   ],
+   "keywords": [
+    "R405",
+    "0R (DNP)",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r406",
+   "board": "M2",
+   "question": "板上的 R406（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 DRV_STEP_DRV、GND。 位置在 (68.0, 70.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R406"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_STEP_DRV",
+    "GND"
+   ],
+   "keywords": [
+    "R406",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r407",
+   "board": "M2",
+   "question": "板上的 R407（0R (DNP)）是什么？它起什么作用？",
+   "answer": "电阻：标 DNP 的预留电阻（0R (DNP)）：默认不贴，用于可选配置/隔离，具体作用见所在电路，连接 DRV_DIR_DRV、DRV_DIR。 位置在 (68.2, 60.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R407"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_DIR_DRV",
+    "DRV_DIR"
+   ],
+   "keywords": [
+    "R407",
+    "0R (DNP)",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r408",
+   "board": "M2",
+   "question": "板上的 R408（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 DRV_DIR_DRV、GND。 位置在 (71.6, 70.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R408"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_DIR_DRV",
+    "GND"
+   ],
+   "keywords": [
+    "R408",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r409",
+   "board": "M2",
+   "question": "板上的 R409（0R (DNP)）是什么？它起什么作用？",
+   "answer": "电阻：标 DNP 的预留电阻（0R (DNP)）：默认不贴，用于可选配置/隔离，具体作用见所在电路，连接 DRV_EN_DRV、DRV_EN。 位置在 (68.2, 62.9)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R409"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_EN_DRV",
+    "DRV_EN"
+   ],
+   "keywords": [
+    "R409",
+    "0R (DNP)",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r410",
+   "board": "M2",
+   "question": "板上的 R410（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 DRV_EN_DRV、GND。 位置在 (75.2, 70.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R410"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_EN_DRV",
+    "GND"
+   ],
+   "keywords": [
+    "R410",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r411",
+   "board": "M2",
+   "question": "板上的 R411（0R (DNP)）是什么？它起什么作用？",
+   "answer": "电阻：标 DNP 的预留电阻（0R (DNP)）：默认不贴，用于可选配置/隔离，具体作用见所在电路，连接 DRV_NSLEEP_DRV、DRV_NSLEEP。 位置在 (68.2, 65.6)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R411"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_NSLEEP_DRV",
+    "DRV_NSLEEP"
+   ],
+   "keywords": [
+    "R411",
+    "0R (DNP)",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r412",
+   "board": "M2",
+   "question": "板上的 R412（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 DRV_NSLEEP_DRV、GND。 位置在 (78.8, 70.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R412"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_NSLEEP_DRV",
+    "GND"
+   ],
+   "keywords": [
+    "R412",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r501",
+   "board": "M2",
+   "question": "板上的 R501（100R）是什么？它起什么作用？",
+   "answer": "电阻：0Ω 跳线电阻：作为受控连接/隔离点，方便调试和改动配置，连接 SCREEN_TX_IO、SCREEN_TX_LV。 位置在 (97.5, 35.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R501"
+   ],
+   "nets": [
+    "/P5_Comm_B/SCREEN_TX_IO",
+    "/P5_Comm_B/SCREEN_TX_LV"
+   ],
+   "keywords": [
+    "R501",
+    "100R",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r502",
+   "board": "M2",
+   "question": "板上的 R502（100R）是什么？它起什么作用？",
+   "answer": "电阻：0Ω 跳线电阻：作为受控连接/隔离点，方便调试和改动配置，连接 SCREEN_RX_IO、SCREEN_RX_LV。 位置在 (97.5, 40.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R502"
+   ],
+   "nets": [
+    "/P5_Comm_B/SCREEN_RX_IO",
+    "/P5_Comm_B/SCREEN_RX_LV"
+   ],
+   "keywords": [
+    "R502",
+    "100R",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r503",
+   "board": "M2",
+   "question": "板上的 R503（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 GND、RS485_DE。 位置在 (78.5, 55.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R503"
+   ],
+   "nets": [
+    "GND",
+    "RS485_DE"
+   ],
+   "keywords": [
+    "R503",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r504",
+   "board": "M2",
+   "question": "板上的 R504（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 3V3、RS485_TX。 位置在 (78.5, 65.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R504"
+   ],
+   "nets": [
+    "3V3",
+    "RS485_TX"
+   ],
+   "keywords": [
+    "R504",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r506",
+   "board": "M2",
+   "question": "板上的 R506（390R (DNP)）是什么？它起什么作用？",
+   "answer": "电阻：标 DNP 的预留电阻（390R (DNP)）：默认不贴，用于可选配置/隔离，具体作用见所在电路，连接 RS485_A_IC、3V3。 位置在 (85.5, 55.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R506"
+   ],
+   "nets": [
+    "/P5_Comm_B/RS485_A_IC",
+    "3V3"
+   ],
+   "keywords": [
+    "R506",
+    "390R (DNP)",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r507",
+   "board": "M2",
+   "question": "板上的 R507（390R (DNP)）是什么？它起什么作用？",
+   "answer": "电阻：标 DNP 的预留电阻（390R (DNP)）：默认不贴，用于可选配置/隔离，具体作用见所在电路，连接 RS485_B_IC、GND。 位置在 (85.5, 65.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R507"
+   ],
+   "nets": [
+    "/P5_Comm_B/RS485_B_IC",
+    "GND"
+   ],
+   "keywords": [
+    "R507",
+    "390R (DNP)",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-r510",
+   "board": "M2",
+   "question": "板上的 R510（10k）是什么？它起什么作用？",
+   "answer": "电阻：10kΩ 电阻：典型上拉/下拉电阻，给控制信号一个确定的默认电平，避免悬空误触发，连接 3V3、RS485_RX。 位置在 (81.5, 65.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "R510"
+   ],
+   "nets": [
+    "3V3",
+    "RS485_RX"
+   ],
+   "keywords": [
+    "R510",
+    "10k",
+    "电阻",
+    "passive"
+   ],
+   "category": "布局",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp201",
+   "board": "M2",
+   "question": "板上的 TP201（TP_VIN_12V）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_VIN_12V）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 VIN_12V。 位置在 (14.5, 54.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP201"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_12V"
+   ],
+   "keywords": [
+    "TP201",
+    "TP_VIN_12V",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp202",
+   "board": "M2",
+   "question": "板上的 TP202（TP_VIN_PROT）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_VIN_PROT）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 VIN_PROT。 位置在 (17.5, 54.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP202"
+   ],
+   "nets": [
+    "/P2_Power_B/VIN_PROT"
+   ],
+   "keywords": [
+    "TP202",
+    "TP_VIN_PROT",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp301",
+   "board": "M2",
+   "question": "板上的 TP301（TP_X_STEP_IO）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_X_STEP_IO）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 X_STEP_IO。 位置在 (11.1, 10.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP301"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/X_STEP_IO"
+   ],
+   "keywords": [
+    "TP301",
+    "TP_X_STEP_IO",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp302",
+   "board": "M2",
+   "question": "板上的 TP302（TP_Y_STEP_IO）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_Y_STEP_IO）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 Y_STEP_IO。 位置在 (29.1, 10.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP302"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Y_STEP_IO"
+   ],
+   "keywords": [
+    "TP302",
+    "TP_Y_STEP_IO",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp303",
+   "board": "M2",
+   "question": "板上的 TP303（TP_Z_STEP_IO）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_Z_STEP_IO）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 Z_STEP_IO。 位置在 (47.1, 10.2)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP303"
+   ],
+   "nets": [
+    "/P3_AxisIO_B/Z_STEP_IO"
+   ],
+   "keywords": [
+    "TP303",
+    "TP_Z_STEP_IO",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp304",
+   "board": "M2",
+   "question": "板上的 TP304（TP_ESTOP_IN）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_ESTOP_IN）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 ESTOP_IN。 位置在 (69.5, 28.4)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP304"
+   ],
+   "nets": [
+    "ESTOP_IN"
+   ],
+   "keywords": [
+    "TP304",
+    "TP_ESTOP_IN",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp401",
+   "board": "M2",
+   "question": "板上的 TP401（TP_DRV_NFAULT_DRV）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_DRV_NFAULT_DRV）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 DRV_NFAULT_DRV。 位置在 (68.0, 75.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP401"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_NFAULT_DRV"
+   ],
+   "keywords": [
+    "TP401",
+    "TP_DRV_NFAULT_DRV",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp402",
+   "board": "M2",
+   "question": "板上的 TP402（TP_DRV_STEP_DRV）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_DRV_STEP_DRV）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 DRV_STEP_DRV。 位置在 (71.2, 75.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP402"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_STEP_DRV"
+   ],
+   "keywords": [
+    "TP402",
+    "TP_DRV_STEP_DRV",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp403",
+   "board": "M2",
+   "question": "板上的 TP403（TP_DRV_EN_DRV）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_DRV_EN_DRV）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 DRV_EN_DRV。 位置在 (74.4, 75.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP403"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_EN_DRV"
+   ],
+   "keywords": [
+    "TP403",
+    "TP_DRV_EN_DRV",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp404",
+   "board": "M2",
+   "question": "板上的 TP404（TP_DRV_VREF）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_DRV_VREF）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 DRV_VREF。 位置在 (77.6, 75.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP404"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_VREF"
+   ],
+   "keywords": [
+    "TP404",
+    "TP_DRV_VREF",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp405",
+   "board": "M2",
+   "question": "板上的 TP405（TP_DRV_DVDD）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_DRV_DVDD）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 DRV_DVDD。 位置在 (80.8, 75.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP405"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_DVDD"
+   ],
+   "keywords": [
+    "TP405",
+    "TP_DRV_DVDD",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp406",
+   "board": "M2",
+   "question": "板上的 TP406（TP_DRV_DIR_DRV）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_DRV_DIR_DRV）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 DRV_DIR_DRV。 位置在 (84.0, 75.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP406"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_DIR_DRV"
+   ],
+   "keywords": [
+    "TP406",
+    "TP_DRV_DIR_DRV",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp407",
+   "board": "M2",
+   "question": "板上的 TP407（TP_DRV_NSLEEP_DRV）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_DRV_NSLEEP_DRV）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 DRV_NSLEEP_DRV。 位置在 (87.2, 75.5)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP407"
+   ],
+   "nets": [
+    "/P4_DRV8425_B/DRV_NSLEEP_DRV"
+   ],
+   "keywords": [
+    "TP407",
+    "TP_DRV_NSLEEP_DRV",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp501",
+   "board": "M2",
+   "question": "板上的 TP501（TP_SCR_TX）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_SCR_TX）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 SCREEN_TX_IO。 位置在 (97.5, 32.0)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP501"
+   ],
+   "nets": [
+    "/P5_Comm_B/SCREEN_TX_IO"
+   ],
+   "keywords": [
+    "TP501",
+    "TP_SCR_TX",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  },
+  {
+   "id": "auto-m2-tp504",
+   "board": "M2",
+   "question": "板上的 TP504（TP_SCR_RX）是什么？它起什么作用？",
+   "answer": "测试点：测试点（TP_SCR_RX）：方便万用表/示波器探头测量关键电源或信号，不占正式连接位置，连接 SCREEN_RX_IO。 位置在 (97.5, 48.8)mm，位于顶面 F.Cu。",
+   "refs": [
+    "TP504"
+   ],
+   "nets": [
+    "/P5_Comm_B/SCREEN_RX_IO"
+   ],
+   "keywords": [
+    "TP504",
+    "TP_SCR_RX",
+    "测试点",
+    "test"
+   ],
+   "category": "学习",
+   "source": "component-auto"
+  }
+ ],
+ "generatedBy": "engine/build_content.py"
+}

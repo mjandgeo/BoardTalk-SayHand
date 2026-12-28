@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "MotorLab_RevB")(type "KiCad")(uri "${KIPRJMOD}/libs/MotorLab_RevB.kicad_sym")(options "")(descr "Local Rev B Symbols"))
+)

@@ -1,0 +1,22 @@
+{
+  "experiments": [
+    {
+      "name": "faq_power_path",
+      "description": "为 M1/M2 增加一条专门的“电源怎么进来”路径问答（J201/J203→保险→防反接→TVS→Buck→LDO），修复本地检索对口语问法的漏召回。",
+      "files": ["content/faq.json", "web/data/qa.json", "web/data.js"],
+      "apply": ["python", "autoresearch/experiments/exp_power_path.py"]
+    },
+    {
+      "name": "faq_study_plan",
+      "description": "增加 BOTH 板的“一天怎么学完 M1 和 M2”学习计划问答，修复学习路线类口语问题的检索。",
+      "files": ["content/faq.json", "web/data/qa.json", "web/data.js"],
+      "apply": ["python", "autoresearch/experiments/exp_study_plan.py"]
+    },
+    {
+      "name": "curriculum_note_rollback_test",
+      "description": "尝试给讲义追加一句补充说明；评测指标不读取 curriculum.md，预期分数不变而被自动回滚（验证自动回退机制）。",
+      "files": ["content/curriculum.md"],
+      "apply": ["python", "autoresearch/experiments/exp_glossary_extra.py"]
+    }
+  ]
+}
